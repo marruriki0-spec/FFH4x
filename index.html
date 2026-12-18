@@ -61,6 +61,7 @@ select.btn{appearance:auto;flex:1}select.btn option{background:#1a1a24;color:#ec
   <div class="grid" id="stats"></div>
   <button class="btn pri big" onclick="location.hash='live'">เริ่มวิเคราะห์เสียงสด</button>
   <div class="card"><h3>ประวัติการฝึก</h3><div id="hist" class="sm mu">ยังไม่มีประวัติ เริ่มวิเคราะห์เสียงสดเพื่อบันทึกครั้งแรก</div></div>
+  <div class="card"><h3>เสียงที่คุณจดจำไว้</h3><div id="fav" class="sm mu"></div></div>
   <div class="card"><h3>กำลังพัฒนา</h3>
     <div class="chips"><span class="chip">ฝึกร้องเพลง</span><span class="chip">วิเคราะห์ช่วงเสียง</span><span class="chip">บทเรียน</span><span class="chip">หลักสูตร 30 วัน</span></div>
     <p class="mu sm" style="margin:10px 0 0">ฟีเจอร์เหล่านี้ยังไม่เปิดใช้ จะเพิ่มในเฟสถัดไป</p></div>
@@ -78,6 +79,7 @@ select.btn{appearance:auto;flex:1}select.btn option{background:#1a1a24;color:#ec
   <div class="card"><h3>โน้ตเป้าหมาย</h3>
     <div class="row" style="margin-top:0"><select id="tn" class="btn"></select><button class="btn" id="tp">ฟังโน้ตต้นแบบ</button></div>
     <div id="tres" class="sm"></div><div class="sm mu" id="tacc"></div>
+    <div id="sug" class="sm mu" style="margin-top:8px">ฮัมหรือร้องสบาย ๆ ประมาณ 10 วินาที แล้วระบบจะแนะนำโน้ตที่ควรเริ่มฝึก</div>
     <p class="mu sm" style="margin:8px 0 0">ใช้หูฟังเพื่อไม่ให้ไมค์รับเสียงต้นแบบ โน้ตต่ำกว่าประมาณ 150 Hz ลำโพงมือถืออาจไม่ได้ยิน ระหว่างเล่นต้นแบบระบบจะพักการวิเคราะห์</p></div>
   <div class="grid3">
     <div class="stat s"><span>ความมั่นใจ</span><b id="conf">–</b></div>
@@ -85,6 +87,8 @@ select.btn{appearance:auto;flex:1}select.btn option{background:#1a1a24;color:#ec
     <div class="stat s"><span>ช่วงโน้ตที่ร้อง</span><b id="rng">–</b></div>
   </div>
   <button class="btn pri big" id="go">เริ่มฟังเสียง</button>
+  <button class="btn big" id="mk" style="margin-top:8px" hidden>จดจำเสียงช่วงนี้ว่าเพราะ</button>
+  <div class="card" id="last" hidden></div>
   <div class="card">
     <canvas id="cv"></canvas><div id="tip">แตะกราฟเพื่อดูโน้ตและความถี่ ณ จุดนั้น</div>
     <input type="range" id="scrub" min="0" max="0" step="0.1" value="0" hidden>
@@ -159,7 +163,7 @@ async function renderHome(){
   const todayMin=ss.filter(s=>dayKey(s.start)===today).reduce((a,s)=>a+s.dur,0)/60;
   const first=ss.length?Math.min(...ss.map(s=>s.start)):null;
   const trainDay=first?Math.floor((Date.now()-first)/86400000)+1:null;
-  $('#hi').textContent=ss.length?'ยินดีต้อนรับกลับมา':'ยินดีต้อนรับสู่ RIKI';
+  SS=ss;renderFav();$('#hi').textContent=ss.length?'ยินดีต้อนรับกลับมา':'ยินดีต้อนรับสู่ RIKI';
   $('#sub').textContent=ss.length?`วันนี้ฝึกไปแล้ว ${todayMin.toFixed(1)} นาที`:'เริ่มจากฟังเสียงของตัวเองแบบสด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น';
   const S=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
   $('#stats').innerHTML=S('วันที่ฝึกมาแล้ว',days.length)+S('ฝึกต่อเนื่อง (วัน)',streak)+S('วันที่ของการฝึก',trainDay??'–')+S('เวลาฝึกรวม (นาที)',mins.toFixed(1))
@@ -189,6 +193,29 @@ $('#tp').onclick=async()=>{
   toneUntil=performance.now()+2800;recent=[];disp=[];}catch(e){showErr('เล่นเสียงต้นแบบไม่สำเร็จ: '+(e.message||e.name))}
 };
 function judge(c){const a=Math.abs(c);return a<=25?['Excellent','ตรงมาก','var(--ok)']:a<=50?['Close','ใกล้เคียง','var(--wa)']:['Needs Practice','ต้องฝึกเพิ่ม','var(--er)']}
+let rec=null,chunks=[],recStart=0,lastBlob=null,lastUrl=null,marks=[],curV=null,curUrl=null,SS=[];
+const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function setT(m){if(m<36||m>84)return;TN.value=m;TN.onchange()}
+const MB='style="min-height:36px;padding:4px 10px"';
+$('#mk').onclick=()=>{
+  const b=$('#mk');
+  if(!curV||performance.now()-curV.ts>800){b.textContent='ยังไม่ได้ยินเสียงร้อง ลองร้องแล้วกดใหม่';setTimeout(()=>{if(running)b.textContent='จดจำเสียงช่วงนี้ว่าเพราะ'},1800);return}
+  marks.push({rt:(performance.now()-recStart)/1000,note:nameOf(curV.n),midi:curV.n,hz:Math.round(curV.f*10)/10,sd:curV.sd});
+  b.textContent='จดจำแล้ว ('+marks.length+') กดเพิ่มได้อีก';
+};
+function showLast(){
+  const L=$('#last');if(!lastBlob){L.hidden=true;return}
+  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);L.hidden=false;
+  L.innerHTML='<h3>เสียงที่บันทึกล่าสุด</h3><audio id="au" controls src="'+lastUrl+'" style="width:100%"></audio>'
+  +(marks.length?'<div style="margin-top:8px">'+marks.map((m,i)=>`<div class="hrow"><span>${m.note} · ${m.hz} Hz${m.sd!=null?' · นิ่ง ±'+m.sd+' ¢':''}<br><span class="mu">นาทีที่ ${fmtT(m.rt)}</span></span><span><button class="btn" ${MB} onclick="seekMark(${i})">ฟัง</button> <button class="btn" ${MB} onclick="setT(${m.midi})">ฝึกโน้ตนี้</button></span></div>`).join('')+'</div>':'<p class="mu sm" style="margin:8px 0 0">ระหว่างร้อง กดปุ่ม จดจำเสียงช่วงนี้ว่าเพราะ เมื่อรู้สึกว่าเสียงน่าฟัง ระบบจะจดโน้ตและความนิ่งไว้ให้</p>')
+  +'<a class="back" download="riki-recording.webm" href="'+lastUrl+'">ดาวน์โหลดไฟล์เสียง</a>';
+}
+function seekMark(i){const a=$('#au');if(!a)return;try{a.currentTime=Math.max(0,marks[i].rt-1)}catch(e){}a.play();setTimeout(()=>a.pause(),6000)}
+function playFav(i,j){const s=SS[i];if(!s||!s.audio)return;if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(s.audio);const a=new Audio(curUrl);a.onloadedmetadata=()=>{try{a.currentTime=Math.max(0,s.marks[j].rt-1)}catch(e){}a.play();setTimeout(()=>a.pause(),6000)}}
+function renderFav(){
+  const rows=[];SS.forEach((s,i)=>(s.marks||[]).forEach((m,j)=>rows.push({i,j,s,m})));rows.reverse();
+  $('#fav').innerHTML=rows.length?rows.slice(0,8).map(r=>`<div class="hrow"><span>${r.m.note} · ${r.m.hz} Hz<br><span class="mu">${new Date(r.s.start).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}${r.m.sd!=null?' · นิ่ง ±'+r.m.sd+' ¢':''}</span></span>${r.s.audio?`<button class="btn" ${MB} onclick="playFav(${r.i},${r.j})">ฟัง</button>`:''}</div>`).join(''):'ยังไม่มีเสียงที่จดจำไว้ ระหว่างวิเคราะห์เสียงสด กดจดจำเมื่อรู้สึกว่าเสียงน่าฟัง';
+}
 function showErr(m){const e=$('#err');e.textContent=m;e.hidden=!m}
 function setIdle(txt){$('#note').textContent='–';$('#note').classList.remove('on');$('#hz').textContent=txt;$('#cents').textContent='';$('#conf').textContent='–'}
 
@@ -227,6 +254,8 @@ async function start(){
     }
     srcN.connect(node);node.connect(mute);
   }catch(e){stop(true);return showErr('เริ่มระบบเสียงไม่สำเร็จ: '+(e.message||e.name))}
+  marks=[];chunks=[];lastBlob=null;$('#last').hidden=true;$('#mk').hidden=false;$('#mk').textContent='จดจำเสียงช่วงนี้ว่าเพราะ';recStart=performance.now();
+  try{if(window.MediaRecorder){rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000)}}catch(e){rec=null}
   stream.getAudioTracks()[0].onended=()=>{if(running){stop();showErr('ไมโครโฟนถูกตัดการเชื่อมต่อ')}};
   running=true;paused=false;startMs=Date.now();nVoiced=0;frames=0;stabSamples=[];acc={n:0,a25:0,a50:0,sum:0};updAcc();
   $('#go').textContent='หยุดฟัง';$('#go').classList.remove('pri');$('#go').classList.add('stop');
@@ -236,6 +265,9 @@ async function start(){
 
 async function stop(silent){
   const was=running;running=false;
+  let blob=null;
+  try{if(rec&&rec.state!=='inactive'){await new Promise(r=>{rec.onstop=r;rec.stop()});blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'})}}catch(e){}
+  rec=null;$('#mk').hidden=true;
   try{node&&(node.disconnect(),node.port&&(node.port.onmessage=null),node.onaudioprocess=null)}catch(e){}
   try{srcN&&srcN.disconnect()}catch(e){}
   if(stream)stream.getTracks().forEach(k=>k.stop());
@@ -246,9 +278,10 @@ async function stop(silent){
   if(was){
     const dur=(Date.now()-startMs)/1000;
     if(!silent)setIdle('หยุดแล้ว');
+    lastBlob=blob;showLast();
     if(dur>=5&&nVoiced>=10){
       const stab=stabSamples.length?Math.round(stabSamples.reduce((a,b)=>a+b,0)/stabSamples.length):null;
-      await dbAdd({start:startMs,dur,voicedFrames:nVoiced,stab,acc:(target!=null&&acc.n>=20)?{n:acc.n,a25:acc.a25,a50:acc.a50,avg:Math.round(acc.sum/acc.n)}:null});
+      await dbAdd({start:startMs,dur,voicedFrames:nVoiced,stab,audio:marks.length?blob:null,marks,acc:(target!=null&&acc.n>=20)?{n:acc.n,a25:acc.a25,a50:acc.a50,avg:Math.round(acc.sum/acc.n)}:null});
     }
   }
 }
@@ -271,6 +304,7 @@ function onFrame(o){
     disp.push(m);if(disp.length>3)disp.shift();
     const dm=[...disp].sort((a,b)=>a-b)[disp.length>>1],df=hzOf(dm);
     const n=Math.round(dm),cents=Math.round((dm-n)*100);
+    curV={n,f:df,sd:null,ts:performance.now()};
     $('#note').textContent=nameOf(n);$('#note').classList.add('on');
     $('#hz').textContent=df.toFixed(1)+' Hz';
     $('#cents').textContent=cents===0?'ตรงโน้ตที่ใกล้ที่สุด':(cents>0?'สูงกว่า ':'ต่ำกว่า ')+Math.abs(cents)+' cents จากโน้ตที่ใกล้ที่สุด';
@@ -286,11 +320,13 @@ function onFrame(o){
       const mean=recent.reduce((a,b)=>a+b,0)/recent.length;
       const sd=Math.sqrt(recent.reduce((a,b)=>a+(b-mean)**2,0)/recent.length)*100;
       stabSamples.length<20000&&stabSamples.push(sd);
-      $('#stab').textContent='±'+Math.round(sd)+' ¢';
+      $('#stab').textContent='±'+Math.round(sd)+' ¢';curV.sd=Math.round(sd);
     }else $('#stab').textContent='ข้อมูลไม่พอ';
     if(nVoiced>=40&&frames%12===0){
       const s=[...voiced].sort((a,b)=>a-b),lo=s[Math.floor(s.length*.05)],hi=s[Math.floor(s.length*.95)];
       $('#rng').textContent=nameOf(Math.round(lo))+'–'+nameOf(Math.round(hi));
+      const md=Math.round(s[s.length>>1]);
+      $('#sug').innerHTML=`โน้ตที่คุณร้องบ่อยที่สุดตอนนี้คือ <b>${nameOf(md)}</b> ซึ่งมักเป็นช่วงที่ร้องสบาย (เป็นค่าประมาณ) ลองใช้เป็นโน้ตเป้าหมายแรก <button class="btn" ${MB} onclick="setT(${md})">ใช้โน้ตนี้</button>`;
     }else if(nVoiced<40)$('#rng').textContent='ข้อมูลไม่พอ';
   }
   hist.push({t,m});
