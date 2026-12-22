@@ -3,408 +3,215 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RIKI VOCAL STUDIO</title>
-<meta name="claude:search" content="เว็บแอปฝึกร้องเพลงภาษาไทย วิเคราะห์เสียงสดจากไมโครโฟนด้วยอัลกอริทึม YIN แสดงโน้ต ความถี่ เซ็นต์ และกราฟพิทช์เคลื่อนไหว ธีมมืดแบบกระจกฝ้า สีม่วงน้ำเงิน คล้ายเครื่องตั้งสายหรือ vocal pitch monitor">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600&family=Sora:wght@300;600&display=swap" rel="stylesheet">
+<title>AI Vocal Coach</title>
+<meta name="claude:search" content="A Thai singing trainer that uses the microphone for live pitch detection. It guides a 15-minute lesson with reference tones, a before and after comparison, a free voice analyzer and progress history, in a dark studio look.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c0c12;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#ececf5;--mu:#9a9ab3;--pu:#8b5cf6;--bl:#3b82f6;--ok:#34d399;--wa:#fbbf24;--er:#f87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#0a0c1a;--panel:#141833;--line:#2b3158;--text:#eef0ff;--mute:#a9afd4;--violet:#9b7bff;--cyan:#45d6ff;--warn:#ffc46b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100vh;background:radial-gradient(600px 400px at 85% -5%,rgba(139,92,246,.22),transparent),radial-gradient(500px 400px at -10% 30%,rgba(59,130,246,.15),transparent),var(--bg);color:var(--tx);font:400 15px/1.55 "Noto Sans Thai",system-ui,sans-serif}
-#app{max-width:560px;margin:0 auto;padding:16px 16px 40px}
-header{font:600 15px "Sora","Noto Sans Thai",sans-serif;letter-spacing:.14em;margin:4px 0 18px}
-header span{color:var(--mu);font-weight:300}
-h1{font:600 24px/1.3 "Noto Sans Thai",sans-serif;margin:0 0 2px}
-h3{font-size:14px;margin:0 0 10px;font-weight:600}
-.mu{color:var(--mu)}.sm{font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.stat b{display:block;font:600 22px "Sora",sans-serif;margin-top:2px}
-.stat span{font-size:12px;color:var(--mu)}
-.stat.s b{font-size:16px}
-.btn{font:600 15px "Noto Sans Thai",sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:46px;touch-action:manipulation}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.4}
-.btn.pri{background:linear-gradient(135deg,var(--pu),var(--bl));border:0;box-shadow:0 6px 28px rgba(139,92,246,.4)}
-.btn.stop{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.5)}
-.big{width:100%;min-height:56px;font-size:17px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row .btn{flex:1;padding:10px 6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px dashed var(--line);color:var(--mu);border-radius:999px;padding:5px 12px;font-size:13px}
-.back{color:var(--mu);text-decoration:none;font-size:14px;display:inline-block;padding:6px 0}
-.err{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.45);border-radius:14px;padding:12px;margin:10px 0;font-size:14px}
-.hero{text-align:center;padding:20px 14px}
-#note{font:300 76px/1 "Sora",sans-serif;letter-spacing:-.02em;min-height:76px;transition:color .2s}
-#note.on{color:#fff;text-shadow:0 0 30px rgba(139,92,246,.8)}
-#hz{font-size:18px;margin-top:6px}
-#cents{font-size:13px;min-height:20px}
-.meter{height:5px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pu),var(--bl))}
-canvas{width:100%;height:270px;display:block;border-radius:12px;background:rgba(0,0,0,.28);touch-action:pan-y}
-#tip{font-size:12px;color:var(--mu);min-height:18px;margin-top:6px}
-input[type=range]{width:100%;accent-color:var(--pu)}
-.hrow{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
-.hrow:last-child{border:0}
-select.btn{appearance:auto;flex:1}select.btn option{background:#1a1a24;color:#ececf5}
-[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(90% 40% at 50% 0,#2a1d63,transparent),var(--bg);color:var(--text);font:16px/1.65 'IBM Plex Sans Thai',sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.2rem;margin:12px 0 4px}
+button,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+button{cursor:pointer}button:focus-visible{outline:2px solid var(--cyan)}
+.go{background:var(--violet);border-color:var(--violet);color:#0a0c1a;font-weight:700}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+nav button[aria-selected=true]{border-color:var(--cyan);color:var(--cyan)}
+canvas{width:100%;height:240px;background:#070916;border:1px solid var(--line);border-radius:14px;display:block}
+#now{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
+#now b{font-size:1.8rem;color:var(--cyan);min-width:3.5em}
+#msg{color:var(--warn);min-height:1.6em}
+dt{color:var(--cyan);font-weight:500}dd{margin:0 0 6px}
+.box{border-left:3px solid var(--violet);padding:4px 12px;margin:10px 0;white-space:pre-line}
+.busy section button{opacity:.45;pointer-events:none}
+.bar{height:8px;border-radius:4px;background:var(--violet);margin:2px 0}
+textarea{width:100%}
 </style>
 </head>
 <body>
-<div id="app">
-<header>RIKI <span>VOCAL STUDIO</span></header>
-
-<main id="home">
-  <h1 id="hi">สวัสดี</h1>
-  <p class="mu" id="sub"></p>
-  <div class="grid" id="stats"></div>
-  <button class="btn pri big" onclick="location.hash='live'">เริ่มวิเคราะห์เสียงสด</button>
-  <div class="card"><h3>ประวัติการฝึก</h3><div id="hist" class="sm mu">ยังไม่มีประวัติ เริ่มวิเคราะห์เสียงสดเพื่อบันทึกครั้งแรก</div></div>
-  <div class="card"><h3>เสียงที่คุณจดจำไว้</h3><div id="fav" class="sm mu"></div></div>
-  <div class="card"><h3>กำลังพัฒนา</h3>
-    <div class="chips"><span class="chip">ฝึกร้องเพลง</span><span class="chip">วิเคราะห์ช่วงเสียง</span><span class="chip">บทเรียน</span><span class="chip">หลักสูตร 30 วัน</span></div>
-    <p class="mu sm" style="margin:10px 0 0">ฟีเจอร์เหล่านี้ยังไม่เปิดใช้ จะเพิ่มในเฟสถัดไป</p></div>
+<main>
+<h1>AI Vocal Coach</h1>
+<nav><button data-t="lesson">ฝึก 15 นาที</button><button data-t="academy">เสียงหลบ</button><button data-t="voices">เสียงครู</button><button data-t="live">วิเคราะห์เสียง</button><button data-t="progress">พัฒนาการ</button><button data-t="teacher">ครู AI</button></nav>
+<canvas id="cv" aria-label="กราฟระดับเสียง"></canvas>
+<div id="now"><b id="note">–</b><span id="info">เส้นม่วงคือเป้าหมาย เส้นฟ้าคือเสียงคุณ</span></div>
+<div id="msg" role="status"></div>
+<section id="lesson"></section>
+<section id="academy" hidden></section><section id="voices" hidden></section><section id="live" hidden></section>
+<section id="progress" hidden></section>
+<section id="teacher" hidden></section>
 </main>
-
-<main id="live" hidden>
-  <a class="back" href="#home">‹ กลับหน้าหลัก</a>
-  <div id="err" class="err" hidden></div>
-  <div class="card hero">
-    <div id="note">–</div>
-    <div id="hz" class="mu">ยังไม่เริ่ม</div>
-    <div id="cents" class="mu"></div>
-    <div class="meter"><i id="lvl"></i></div>
-  </div>
-  <div class="card"><h3>โน้ตเป้าหมาย</h3>
-    <div class="row" style="margin-top:0"><select id="tn" class="btn"></select><button class="btn" id="tp">ฟังโน้ตต้นแบบ</button></div>
-    <div id="tres" class="sm"></div><div class="sm mu" id="tacc"></div>
-    <div id="sug" class="sm mu" style="margin-top:8px">ฮัมหรือร้องสบาย ๆ ประมาณ 10 วินาที แล้วระบบจะแนะนำโน้ตที่ควรเริ่มฝึก</div>
-    <p class="mu sm" style="margin:8px 0 0">ใช้หูฟังเพื่อไม่ให้ไมค์รับเสียงต้นแบบ โน้ตต่ำกว่าประมาณ 150 Hz ลำโพงมือถืออาจไม่ได้ยิน ระหว่างเล่นต้นแบบระบบจะพักการวิเคราะห์</p></div>
-  <div class="grid3">
-    <div class="stat s"><span>ความมั่นใจ</span><b id="conf">–</b></div>
-    <div class="stat s"><span>ความนิ่ง</span><b id="stab">–</b></div>
-    <div class="stat s"><span>ช่วงโน้ตที่ร้อง</span><b id="rng">–</b></div>
-  </div>
-  <button class="btn pri big" id="go">เริ่มฟังเสียง</button>
-  <button class="btn big" id="mk" style="margin-top:8px" hidden>จดจำเสียงช่วงนี้ว่าเพราะ</button>
-  <div class="card" id="last" hidden></div>
-  <div class="card">
-    <canvas id="cv"></canvas><div id="tip">แตะกราฟเพื่อดูโน้ตและความถี่ ณ จุดนั้น</div>
-    <input type="range" id="scrub" min="0" max="0" step="0.1" value="0" hidden>
-    <div class="row">
-      <button class="btn" id="pz">หยุดชั่วคราว</button>
-      <button class="btn" id="zo">ซูมออก</button>
-      <button class="btn" id="zi">ซูมเข้า</button>
-      <button class="btn" id="cl">ล้างกราฟ</button>
-    </div>
-    <div class="sm mu" id="zl"></div>
-  </div>
-  <p class="mu sm">ค่า cents คือระยะห่างจากโน้ตที่ใกล้ที่สุด ไม่ใช่การตัดสินว่าเพี้ยน ความแม่นยำจะวัดเฉพาะเมื่อเลือกโน้ตเป้าหมาย ค่าความนิ่งวัดจากความแกว่งของพิทช์ในช่วง 1 วินาทีล่าสุด เหมาะกับการลากโน้ตเดียว</p>
-</main>
-</div>
-
 <script>
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const midiOf=f=>69+12*Math.log2(f/440);
-const hzOf=m=>440*Math.pow(2,(m-69)/12);
-const nameOf=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
-const RMS_GATE=0.012, CONF_MIN=0.8;
+const nn=m=>{const r=Math.round(m);return NAMES[(r%12+12)%12]+(Math.floor(r/12)-1)};
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+let ac,an,stream,buf,lastBuf,gate=.01,target=null,trace=[],t0=0,dur=4,collect=null,hold=false,busy=false,recent=[],sample=null,playing=0,meta=[],lastClip=null,clips={};
+let store={sessions:[],lo:null,hi:null};
+try{Object.assign(store,JSON.parse(localStorage.getItem('avc')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('avc',JSON.stringify(store))}catch(e){}};
+const msg=t=>$('#msg').textContent=t;
+(async()=>{try{sample=await window.claude?.use('sample')}catch(e){}})();
 
-/* ---------- YIN pitch detector (runs in AudioWorklet or main thread) ---------- */
-function yin(b,sr){
-  const N=b.length,H=N>>1;let s=0;
-  for(let i=0;i<N;i++)s+=b[i]*b[i];
-  const r=Math.sqrt(s/N);
-  if(r<0.012)return{f:0,c:0,r};
-  const tMax=Math.min(H-1,Math.floor(sr/65)),tMin=Math.max(2,Math.floor(sr/1100));
-  const d=new Float32Array(tMax+2);
-  for(let t=1;t<=tMax;t++){let a=0;for(let j=0;j<H;j++){const x=b[j]-b[j+t];a+=x*x}d[t]=a}
-  let run=0;d[0]=1;
-  for(let t=1;t<=tMax;t++){run+=d[t];d[t]=run>0?d[t]*t/run:1}
-  let t=tMin;
-  while(t<tMax){if(d[t]<0.15){while(t+1<tMax&&d[t+1]<d[t])t++;break}t++}
-  if(t>=tMax||d[t]>=0.15){let m=tMin;for(let k=tMin;k<=tMax;k++)if(d[k]<d[m])m=k;return{f:0,c:1-d[m],r}}
-  const a=d[t-1],c=d[t+1],bb=d[t],den=a-2*bb+c;
-  const tt=den!==0?t+(a-c)/(2*den):t;
-  return{f:sr/tt,c:1-bb,r};
-}
-const WORKLET=yin.toString()+`
-class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}
-process(i){const x=i[0]&&i[0][0];if(!x)return true;
-for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];
-if(this.n===2048){this.port.postMessage(yin(this.b,sampleRate));this.b.copyWithin(0,1024);this.n=1024}}
-return true}}
-registerProcessor('yin-proc',P);`;
+function yin(x,sr){const W=1024,max=Math.min(W,sr/65|0),min=sr/1100|0,d=new Float32Array(max);let sum=0;
+for(let t=1;t<max;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}sum+=s;d[t]=s*t/sum}
+for(let t=min;t<max-1;t++)if(d[t]<.2){while(t<max-2&&d[t+1]<d[t])t++;const a=d[t-1],b=d[t],c=d[t+1],n=a+c-2*b;return[sr/(t+(n?(a-c)/(2*n):0)),b]}
+return null}
+const rms=()=>{an.getFloatTimeDomainData(buf);return Math.sqrt(buf.reduce((s,v)=>s+v*v,0)/buf.length)};
+const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();return ac.resume()};
 
-/* ---------- IndexedDB ---------- */
-let db=null;
-function openDB(){return new Promise(res=>{
-  try{const q=indexedDB.open('riki-vocal',1);
-  q.onupgradeneeded=()=>q.result.createObjectStore('sessions',{keyPath:'id',autoIncrement:true});
-  q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})}
-function dbAdd(o){return new Promise(res=>{if(!db)return res();try{const t=db.transaction('sessions','readwrite');t.objectStore('sessions').add(o);t.oncomplete=res;t.onerror=res}catch(e){res()}})}
-function dbAll(){return new Promise(res=>{if(!db)return res([]);try{const q=db.transaction('sessions').objectStore('sessions').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})}
+async function openMic(){
+if(an){await ctx();return true}
+try{await ctx();
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(stream).connect(an);buf=new Float32Array(2048);
+msg('กำลังวัดเสียงรอบข้าง เงียบสักครู่');const n=[];for(let i=0;i<10;i++){await sleep(90);n.push(rms())}
+gate=Math.min(.04,Math.max(.006,med(n)*2.5));setInterval(tick,45);msg('ไมค์พร้อม');return true
+}catch(e){msg('เปิดไมค์ไม่ได้: ถ้าเพิ่งกดอนุญาตให้กดอีกครั้ง ถ้าอยู่ในแอป Claude ให้เปิดลิงก์นี้ใน Chrome หรือ Safari');return false}}
 
-/* ---------- Home ---------- */
-const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-async function renderHome(){
-  const ss=await dbAll();
-  const days=[...new Set(ss.map(s=>dayKey(s.start)))].sort((a,b)=>b-a);
-  const mins=ss.reduce((a,s)=>a+s.dur,0)/60;
-  const today=dayKey(Date.now());
-  let streak=0;
-  if(days.length){let cur=new Date();if(days[0]!==today)cur.setDate(cur.getDate()-1);
-    for(;;){if(days.includes(dayKey(cur.getTime()))){streak++;cur.setDate(cur.getDate()-1)}else break}
-    if(days[0]!==today&&days[0]!==dayKey(cur.getTime()+86400000*(streak+1)))streak=streak}
-  const stabs=ss.filter(s=>s.stab!=null);
-  const avgStab=stabs.length?Math.round(stabs.reduce((a,s)=>a+s.stab,0)/stabs.length):null;
-  const todayMin=ss.filter(s=>dayKey(s.start)===today).reduce((a,s)=>a+s.dur,0)/60;
-  const first=ss.length?Math.min(...ss.map(s=>s.start)):null;
-  const trainDay=first?Math.floor((Date.now()-first)/86400000)+1:null;
-  SS=ss;renderFav();$('#hi').textContent=ss.length?'ยินดีต้อนรับกลับมา':'ยินดีต้อนรับสู่ RIKI';
-  $('#sub').textContent=ss.length?`วันนี้ฝึกไปแล้ว ${todayMin.toFixed(1)} นาที`:'เริ่มจากฟังเสียงของตัวเองแบบสด ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น';
-  const S=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
-  $('#stats').innerHTML=S('วันที่ฝึกมาแล้ว',days.length)+S('ฝึกต่อเนื่อง (วัน)',streak)+S('วันที่ของการฝึก',trainDay??'–')+S('เวลาฝึกรวม (นาที)',mins.toFixed(1))
-    +S('ความนิ่งเฉลี่ย',avgStab!=null?'±'+avgStab+' ¢':'–')+S('ตรงใน ±50 cents',(()=>{const A=ss.filter(s=>s.acc),n=A.reduce((a,s)=>a+s.acc.n,0);return n?Math.round(A.reduce((a,s)=>a+s.acc.a50,0)/n*100)+'%':'–'})());
-  $('#hist').innerHTML=ss.length?ss.slice(-6).reverse().map(s=>`<div class="hrow"><span>${new Date(s.start).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span class="mu">${Math.round(s.dur)} วินาที${s.stab!=null?' · นิ่ง ±'+s.stab+' ¢':''}</span></div>`).join(''):'ยังไม่มีประวัติ เริ่มวิเคราะห์เสียงสดเพื่อบันทึกครั้งแรก';
-}
+function tick(){let m=null,c=1;const lv=rms();if(!playing&&lv>gate){const y=yin(buf,ac.sampleRate);if(y){m=69+12*Math.log2(y[0]/440);c=y[1]}}
+const now=performance.now();
+if(m==null)recent=[];else{recent.push(m);if(recent.length>15)recent.shift();
+if(recent.length==15){const c=med(recent);if(recent.every(v=>Math.abs(v-c)<.6)){const lo=Math.min(store.lo??c,c),hi=Math.max(store.hi??c,c);if(lo!==store.lo||hi!==store.hi){store.lo=lo;store.hi=hi;save()}}}}
+if(collect){collect.push(m);meta.push([20*Math.log10(lv+1e-6),1-c])}
+if(!hold){trace.push([now,m]);if(!collect)while(trace[0][0]<now-6000)trace.shift()}
+$('#note').textContent=m==null?'–':nn(m);
+if(m!=null){const ref=target??Math.round(m),c=Math.round((m-ref)*100);$('#info').textContent=`${(440*2**((m-69)/12)).toFixed(1)} Hz, ${c>0?'+':''}${c} เซนต์จาก ${nn(ref)}`}
+draw()}
 
-/* ---------- Live analyzer ---------- */
-let stream=null,ctx=null,node=null,srcN=null,mute=null,running=false,paused=false;
-let hist=[],t=0,dt=1024/48000,voiced=[],recent=[],disp=[],stabSamples=[],startMs=0,nVoiced=0,frames=0;
-const ZOOMS=[3,5,10,20,40];let zi=2;
-let yc=57,yr=24,cx=null;
+function draw(){const c=$('#cv'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;
+if(c.width!==Math.round(w*r)){c.width=w*r;c.height=h*r}
+const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+const last=[...trace].reverse().find(p=>p[1]!=null),mid=target??(last?Math.round(last[1]):60),u=h/14,Y=m=>h/2-(m-mid)*u;
+g.font='11px sans-serif';for(let k=-6;k<=6;k++){g.fillStyle='#232850';g.fillRect(0,Y(mid+k),w,1);g.fillStyle='#8b91bb';g.fillText(nn(mid+k),4,Y(mid+k)-2)}
+if(target!=null){g.fillStyle='#9b7bff44';g.fillRect(0,Y(target+.5),w,u);g.fillStyle='#9b7bff';g.fillRect(0,Y(target)-1,w,2)}
+const rec=collect||hold,start=rec?t0:performance.now()-6000,span=rec?dur*1000:6000;
+g.strokeStyle='#45d6ff';g.lineWidth=3;g.beginPath();let pen=false;
+for(const[t,m]of trace){if(m==null){pen=false;continue}const x=(t-start)/span*w;pen?g.lineTo(x,Y(m)):g.moveTo(x,Y(m));pen=true}g.stroke();
+if(buf){g.strokeStyle='#45d6ff55';g.lineWidth=1;g.beginPath();for(let x=0;x<w;x++){const y=h-18+buf[x/w*2048|0]*60;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
 
-let target=null,toneUntil=0,acc={n:0,a25:0,a50:0,sum:0};
-const TN=$('#tn');
-TN.innerHTML='<option value="">ไม่เลือกโน้ตเป้าหมาย</option>'+Array.from({length:49},(_,i)=>`<option value="${36+i}">${nameOf(36+i)} (${hzOf(36+i).toFixed(1)} Hz)</option>`).join('');
-function showT(txt){$('#tres').innerHTML=txt||(target==null?'<span class="mu">เลือกโน้ตเป้าหมายเพื่อวัดความแม่นยำ ถ้าไม่เลือก ระบบจะไม่ตัดสินความเพี้ยน</span>':'<span class="mu">ร้องโน้ต '+nameOf(target)+' ได้เลย</span>')}
-function updAcc(){const p=x=>Math.round(x/acc.n*100);$('#tacc').textContent=target==null?'':acc.n>=10?`จาก ${acc.n} เฟรมที่ตรวจจับได้: ตรงใน ±25 cents ${p(acc.a25)}% · ใน ±50 cents ${p(acc.a50)}% · คลาดเฉลี่ย ${Math.round(acc.sum/acc.n)} cents`:'ข้อมูลไม่พอสำหรับสรุป (ต้องมีอย่างน้อย 10 เฟรม)'}
-TN.onchange=()=>{target=TN.value===''?null:+TN.value;acc={n:0,a25:0,a50:0,sum:0};showT('');updAcc()};
-showT('');
-$('#tp').onclick=async()=>{
-  if(target==null)return showT('<span style="color:var(--wa)">เลือกโน้ตเป้าหมายก่อน</span>');
-  try{const C=new (window.AudioContext||window.webkitAudioContext)();await C.resume();
-  const o=C.createOscillator(),g=C.createGain(),n=C.currentTime;o.type='sine';o.frequency.value=hzOf(target);
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.25,n+.1);g.gain.setValueAtTime(.25,n+1.9);g.gain.linearRampToValueAtTime(0,n+2.2);
-  o.connect(g);g.connect(C.destination);o.start();o.stop(n+2.3);o.onended=()=>C.close();
-  toneUntil=performance.now()+2800;recent=[];disp=[];}catch(e){showErr('เล่นเสียงต้นแบบไม่สำเร็จ: '+(e.message||e.name))}
-};
-function judge(c){const a=Math.abs(c);return a<=25?['Excellent','ตรงมาก','var(--ok)']:a<=50?['Close','ใกล้เคียง','var(--wa)']:['Needs Practice','ต้องฝึกเพิ่ม','var(--er)']}
-let rec=null,chunks=[],recStart=0,lastBlob=null,lastUrl=null,marks=[],curV=null,curUrl=null,SS=[];
-const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function setT(m){if(m<36||m>84)return;TN.value=m;TN.onchange()}
-const MB='style="min-height:36px;padding:4px 10px"';
-$('#mk').onclick=()=>{
-  const b=$('#mk');
-  if(!curV||performance.now()-curV.ts>800){b.textContent='ยังไม่ได้ยินเสียงร้อง ลองร้องแล้วกดใหม่';setTimeout(()=>{if(running)b.textContent='จดจำเสียงช่วงนี้ว่าเพราะ'},1800);return}
-  marks.push({rt:(performance.now()-recStart)/1000,note:nameOf(curV.n),midi:curV.n,hz:Math.round(curV.f*10)/10,sd:curV.sd});
-  b.textContent='จดจำแล้ว ('+marks.length+') กดเพิ่มได้อีก';
-};
-function showLast(){
-  const L=$('#last');if(!lastBlob){L.hidden=true;return}
-  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(lastBlob);L.hidden=false;
-  L.innerHTML='<h3>เสียงที่บันทึกล่าสุด</h3><audio id="au" controls src="'+lastUrl+'" style="width:100%"></audio>'
-  +(marks.length?'<div style="margin-top:8px">'+marks.map((m,i)=>`<div class="hrow"><span>${m.note} · ${m.hz} Hz${m.sd!=null?' · นิ่ง ±'+m.sd+' ¢':''}<br><span class="mu">นาทีที่ ${fmtT(m.rt)}</span></span><span><button class="btn" ${MB} onclick="seekMark(${i})">ฟัง</button> <button class="btn" ${MB} onclick="setT(${m.midi})">ฝึกโน้ตนี้</button></span></div>`).join('')+'</div>':'<p class="mu sm" style="margin:8px 0 0">ระหว่างร้อง กดปุ่ม จดจำเสียงช่วงนี้ว่าเพราะ เมื่อรู้สึกว่าเสียงน่าฟัง ระบบจะจดโน้ตและความนิ่งไว้ให้</p>')
-  +'<a class="back" download="riki-recording.webm" href="'+lastUrl+'">ดาวน์โหลดไฟล์เสียง</a>';
-}
-function seekMark(i){const a=$('#au');if(!a)return;try{a.currentTime=Math.max(0,marks[i].rt-1)}catch(e){}a.play();setTimeout(()=>a.pause(),6000)}
-function playFav(i,j){const s=SS[i];if(!s||!s.audio)return;if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(s.audio);const a=new Audio(curUrl);a.onloadedmetadata=()=>{try{a.currentTime=Math.max(0,s.marks[j].rt-1)}catch(e){}a.play();setTimeout(()=>a.pause(),6000)}}
-function renderFav(){
-  const rows=[];SS.forEach((s,i)=>(s.marks||[]).forEach((m,j)=>rows.push({i,j,s,m})));rows.reverse();
-  $('#fav').innerHTML=rows.length?rows.slice(0,8).map(r=>`<div class="hrow"><span>${r.m.note} · ${r.m.hz} Hz<br><span class="mu">${new Date(r.s.start).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}${r.m.sd!=null?' · นิ่ง ±'+r.m.sd+' ¢':''}</span></span>${r.s.audio?`<button class="btn" ${MB} onclick="playFav(${r.i},${r.j})">ฟัง</button>`:''}</div>`).join(''):'ยังไม่มีเสียงที่จดจำไว้ ระหว่างวิเคราะห์เสียงสด กดจดจำเมื่อรู้สึกว่าเสียงน่าฟัง';
-}
-function showErr(m){const e=$('#err');e.textContent=m;e.hidden=!m}
-function setIdle(txt){$('#note').textContent='–';$('#note').classList.remove('on');$('#hz').textContent=txt;$('#cents').textContent='';$('#conf').textContent='–'}
+async function tone(m,sec){await ctx();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.5,.3,.15,.08])));
+o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.3,t+.08);v.gain.setValueAtTime(.3,t+sec-.2);v.gain.linearRampToValueAtTime(0,t+sec);
+o.connect(v).connect(ac.destination);o.start(t);o.stop(t+sec);await quiet(sec)}
+async function play(){if(!lastBuf)return msg('ยังไม่มีเสียงที่อัดไว้');await ctx();const s=ac.createBufferSource();s.buffer=lastBuf;s.connect(ac.destination);s.start();await quiet(lastBuf.duration)}
+async function quiet(sec){playing++;try{await sleep(sec*1000+120)}finally{playing--}}
 
-async function start(){
-  showErr('');
-  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    return showErr('เบราว์เซอร์นี้ไม่รองรับไมโครโฟน หรือหน้าเว็บไม่ได้เปิดผ่าน HTTPS ลองเปิดด้วย Chrome บน Android')}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
-  }catch(e){
-    const m={NotAllowedError:'ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน แตะไอคอนแม่กุญแจข้างที่อยู่เว็บ เลือกอนุญาตไมโครโฟน แล้วลองใหม่',
-      NotFoundError:'ไม่พบไมโครโฟนในอุปกรณ์นี้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่',
-      NotReadableError:'ไมโครโฟนถูกใช้งานโดยแอปอื่นอยู่ ปิดแอปนั้นแล้วลองใหม่',
-      OverconstrainedError:'ไมโครโฟนไม่รองรับการตั้งค่าที่ต้องใช้'}[e.name];
-    return showErr(m||'เปิดไมโครโฟนไม่สำเร็จ: '+(e.message||e.name));
-  }
-  try{
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    await ctx.resume();
-    srcN=ctx.createMediaStreamSource(stream);
-    mute=ctx.createGain();mute.gain.value=0;mute.connect(ctx.destination);
-    let ok=false;
-    if(ctx.audioWorklet&&window.AudioWorkletNode){
-      try{
-        const url=URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}));
-        await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
-        node=new AudioWorkletNode(ctx,'yin-proc',{numberOfInputs:1,numberOfOutputs:1,channelCount:1});
-        node.port.onmessage=e=>onFrame(e.data);dt=1024/ctx.sampleRate;ok=true;
-      }catch(e){node=null}
-    }
-    if(!ok){ // fallback: ScriptProcessor on main thread
-      node=ctx.createScriptProcessor(2048,1,1);
-      node.onaudioprocess=e=>onFrame(yin(e.inputBuffer.getChannelData(0),ctx.sampleRate));
-      dt=2048/ctx.sampleRate;
-      showErr('เบราว์เซอร์นี้ไม่รองรับ AudioWorklet จึงใช้โหมดสำรองซึ่งใช้ CPU มากกว่าและอัปเดตช้ากว่า');
-    }
-    srcN.connect(node);node.connect(mute);
-  }catch(e){stop(true);return showErr('เริ่มระบบเสียงไม่สำเร็จ: '+(e.message||e.name))}
-  marks=[];chunks=[];lastBlob=null;$('#last').hidden=true;$('#mk').hidden=false;$('#mk').textContent='จดจำเสียงช่วงนี้ว่าเพราะ';recStart=performance.now();
-  try{if(window.MediaRecorder){rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.start(1000)}}catch(e){rec=null}
-  stream.getAudioTracks()[0].onended=()=>{if(running){stop();showErr('ไมโครโฟนถูกตัดการเชื่อมต่อ')}};
-  running=true;paused=false;startMs=Date.now();nVoiced=0;frames=0;stabSamples=[];acc={n:0,a25:0,a50:0,sum:0};updAcc();
-  $('#go').textContent='หยุดฟัง';$('#go').classList.remove('pri');$('#go').classList.add('stop');
-  $('#pz').textContent='หยุดชั่วคราว';
-  setIdle('กำลังฟัง… ลองฮัมหรือร้องโน้ตยาว ๆ');
-}
+async function record(sec){window.speechSynthesis?.cancel();playing=0;hold=false;dur=sec;lastBuf=lastClip=null;meta=[];let rec,parts=[];
+try{rec=new MediaRecorder(stream);rec.ondataavailable=e=>parts.push(e.data);rec.start()}catch(e){rec=null}
+msg(`ร้องได้เลย ${sec} วินาที`);trace=[];t0=performance.now();collect=[];await sleep(sec*1000);
+const f=collect;collect=null;hold=true;
+if(rec){await new Promise(r=>{rec.onstop=r;rec.stop()});try{const bl=new Blob(parts,{type:rec.mimeType});lastClip=await dataURL(bl);lastBuf=await ac.decodeAudioData(await bl.arrayBuffer())}catch(e){}}
+msg('อัดเสร็จแล้ว');return f}
 
-async function stop(silent){
-  const was=running;running=false;
-  let blob=null;
-  try{if(rec&&rec.state!=='inactive'){await new Promise(r=>{rec.onstop=r;rec.stop()});blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'})}}catch(e){}
-  rec=null;$('#mk').hidden=true;
-  try{node&&(node.disconnect(),node.port&&(node.port.onmessage=null),node.onaudioprocess=null)}catch(e){}
-  try{srcN&&srcN.disconnect()}catch(e){}
-  if(stream)stream.getTracks().forEach(k=>k.stop());
-  try{ctx&&await ctx.close()}catch(e){}
-  stream=ctx=node=srcN=mute=null;
-  $('#go').textContent='เริ่มฟังเสียง';$('#go').classList.add('pri');$('#go').classList.remove('stop');
-  $('#lvl').style.width='0';
-  if(was){
-    const dur=(Date.now()-startMs)/1000;
-    if(!silent)setIdle('หยุดแล้ว');
-    lastBlob=blob;showLast();
-    if(dur>=5&&nVoiced>=10){
-      const stab=stabSamples.length?Math.round(stabSamples.reduce((a,b)=>a+b,0)/stabSamples.length):null;
-      await dbAdd({start:startMs,dur,voicedFrames:nVoiced,stab,audio:marks.length?blob:null,marks,acc:(target!=null&&acc.n>=20)?{n:acc.n,a25:acc.a25,a50:acc.a50,avg:Math.round(acc.sum/acc.n)}:null});
-    }
-  }
-}
+function features(f){const i=f.map((x,k)=>x!=null?k:-1).filter(k=>k>=0);let gaps=0,jumps=0;
+for(let k=1;k<i.length;k++){if(i[k]-i[k-1]>4)gaps++;else if(Math.abs(f[i[k]]-f[i[k-1]])>2)jumps++}
+const db=i.map(k=>meta[k][0]),u=db.reduce((s,v)=>s+v,0)/db.length;
+return{gaps,jumps,loud:+Math.sqrt(db.reduce((s,v)=>s+(v-u)**2,0)/db.length).toFixed(1),clear:Math.round(med(i.map(k=>meta[k][1]))*100)}}
+function stats(f,m){const v=f.filter(x=>x!=null);if(v.length<15||v.length<f.length*.35)return null;
+const c=v.slice(5).map(x=>(x-m)*100),o=med(c),n=c.length/3|0;
+return{...features(f),acc:Math.round(c.filter(x=>Math.abs(x)<=50).length/c.length*100),off:Math.round(o),wob:Math.round(med(c.map(x=>Math.abs(x-o)))),drift:Math.round(med(c.slice(-n))-med(c.slice(0,n)))}}
+function advice(r){if(!r)return'ได้ยินเสียงร้องไม่พอ จึงไม่ให้คะแนน ร้องให้ยาวและเข้าใกล้ไมค์อีกนิด';
+const t=[`ตรงเป้า ${r.acc}% เพี้ยนกลาง ${r.off} เซนต์ แกว่ง ${r.wob} เซนต์`,`ความดังแกว่ง ${r.loud} dB เสียงขาด ${r.gaps} ครั้ง ความชัดของคลื่นเสียง ${r.clear}/100`];
+if(Math.abs(Math.abs(r.off)-1200)<150)t.push('คุณร้องคนละช่วงคู่แปด ฟังโน้ตอ้างอิงแล้วเลื่อนเสียง'+(r.off>0?'ลง':'ขึ้น'));
+else if(r.off>35)t.push('สูงกว่าเป้า: ลดแรงดัน ฮัมเบา ๆ แล้วเลื่อนลงหาเส้นม่วง');
+else if(r.off<-35)t.push('ต่ำกว่าเป้า: สูดลมใหม่ ปล่อยลมต่อเนื่อง แล้วเลื่อนขึ้นหาเส้นม่วง');
+if(r.wob>25)t.push('เสียงแกว่ง: พ่นลม “ซ” ให้เท่ากัน 8 วินาที แล้วร้องด้วยลมแบบเดิม');
+if(r.drift<-25)t.push('ท้ายเสียงตก: ปล่อยลมตอนต้นให้น้อยลง');if(r.drift>25)t.push('ท้ายเสียงดันสูง: ผ่อนแรงช่วงท้าย');
+if(r.gaps)t.push('เสียงขาด: หายใจก่อนเริ่ม แล้วลากต่อเนื่อง');if(r.loud>4)t.push('ดังเบาไม่เท่ากัน: คุมแรงลมและถือไมค์ระยะเดิม');
+return t.join('\n')}
+async function ask(q,out){if(!sample){out.textContent='ตอนนี้เชื่อมต่อครู AI ไม่ได้ ใช้คำแนะนำจากตัวเลขแทนได้';return}
+out.textContent='กำลังถามครู AI…';
+try{const r=await sample('คุณเป็นครูสอนร้องเพลงที่ใจเย็น ตอบภาษาไทยง่าย ๆ ไม่เกิน 10 บรรทัด ไม่ใช้ markdown อธิบายศัพท์ทุกคำ คุณไม่ได้ยินเสียงผู้เรียน มีแค่ตัวเลขจากการตรวจระดับเสียง (acc=% ตรงเป้า, off=เพี้ยนเป็นเซนต์, wob=แกว่งเป็นเซนต์, drift=ท้ายเสียงเลื่อน, loud=ความดังแกว่ง dB, gaps=เสียงขาด, jumps=เสียงกระโดด, clear=ความชัดของคลื่น 0-100 ใช้เทียบกับตัวเองเท่านั้น, ear=สิ่งที่ผู้เรียนฟังเอง) ห้ามเดาสิ่งที่ตัวเลขไม่บอก ถ้าเจ็บคอหรือเสียงแหบให้หยุดพัก\n'+q,{cache:false});out.textContent=r.text}catch(e){out.textContent='ครู AI ตอบไม่ได้ในตอนนี้ ลองใหม่ภายหลัง'}}
 
-function onFrame(o){
-  if(!running||paused)return;
-  if(performance.now()<toneUntil){$('#hz').textContent='กำลังเล่นโน้ตต้นแบบ…';return}
-  t+=dt;frames++;
-  $('#lvl').style.width=Math.min(100,o.r*600)+'%';
-  let m=null;
-  if(o.r<RMS_GATE){
-    setIdle('ความเงียบ');recent=[];disp=[];if(target!=null)showT('<span class="mu">ไม่มีเสียงร้อง จึงไม่ประเมิน</span>');
-  }else if(!o.f||o.c<CONF_MIN){
-    $('#note').textContent='–';$('#note').classList.remove('on');
-    $('#hz').textContent='ตรวจจับพิทช์ไม่ชัดเจน';if(target!=null)showT('<span class="mu">ตรวจจับไม่ชัด จึงไม่ประเมิน</span>');$('#cents').textContent='ลองร้องหรือฮัมให้ชัดและใกล้ไมค์ขึ้น หรือหาที่เงียบกว่านี้';
-    $('#conf').textContent=Math.round(Math.max(0,o.c)*100)+'%';
-  }else{
-    m=midiOf(o.f);
-    nVoiced++;voiced.length<6000?voiced.push(m):(voiced.shift(),voiced.push(m));
-    disp.push(m);if(disp.length>3)disp.shift();
-    const dm=[...disp].sort((a,b)=>a-b)[disp.length>>1],df=hzOf(dm);
-    const n=Math.round(dm),cents=Math.round((dm-n)*100);
-    curV={n,f:df,sd:null,ts:performance.now()};
-    $('#note').textContent=nameOf(n);$('#note').classList.add('on');
-    $('#hz').textContent=df.toFixed(1)+' Hz';
-    $('#cents').textContent=cents===0?'ตรงโน้ตที่ใกล้ที่สุด':(cents>0?'สูงกว่า ':'ต่ำกว่า ')+Math.abs(cents)+' cents จากโน้ตที่ใกล้ที่สุด';
-    $('#conf').textContent=Math.round(o.c*100)+'%';
-    if(target!=null){
-      const c=1200*Math.log2(df/hzOf(target)),a=Math.abs(c),J=judge(c),dir=a<=25?'In Tune':c>0?'Sharp':'Flat';
-      acc.n++;acc.sum+=a;if(a<=25)acc.a25++;if(a<=50)acc.a50++;
-      $('#tres').innerHTML=`<b style="color:${J[2]}">${dir} ${c>0?'+':''}${Math.round(c)} cents</b> · ${J[0]} (${J[1]})`;
-      if(acc.n%10===0)updAcc();
-    }
-    recent.push(m);const keep=Math.ceil(1/dt);if(recent.length>keep)recent.shift();
-    if(recent.length>=8){
-      const mean=recent.reduce((a,b)=>a+b,0)/recent.length;
-      const sd=Math.sqrt(recent.reduce((a,b)=>a+(b-mean)**2,0)/recent.length)*100;
-      stabSamples.length<20000&&stabSamples.push(sd);
-      $('#stab').textContent='±'+Math.round(sd)+' ¢';curV.sd=Math.round(sd);
-    }else $('#stab').textContent='ข้อมูลไม่พอ';
-    if(nVoiced>=40&&frames%12===0){
-      const s=[...voiced].sort((a,b)=>a-b),lo=s[Math.floor(s.length*.05)],hi=s[Math.floor(s.length*.95)];
-      $('#rng').textContent=nameOf(Math.round(lo))+'–'+nameOf(Math.round(hi));
-      const md=Math.round(s[s.length>>1]);
-      $('#sug').innerHTML=`โน้ตที่คุณร้องบ่อยที่สุดตอนนี้คือ <b>${nameOf(md)}</b> ซึ่งมักเป็นช่วงที่ร้องสบาย (เป็นค่าประมาณ) ลองใช้เป็นโน้ตเป้าหมายแรก <button class="btn" ${MB} onclick="setT(${md})">ใช้โน้ตนี้</button>`;
-    }else if(nVoiced<40)$('#rng').textContent='ข้อมูลไม่พอ';
-  }
-  hist.push({t,m});
-  const cap=180/dt;if(hist.length>cap)hist.splice(0,hist.length-cap);
-}
+async function run(fn){if(busy)return;busy=true;document.body.classList.add('busy');try{await fn()}finally{busy=false;document.body.classList.remove('busy')}}
+function btns(el,list){const d=document.createElement('div');d.className='row';for(const[l,f,c]of list){const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=()=>run(f);d.append(b)}el.append(d)}
 
-/* ---------- Graph ---------- */
-function updZ(){$('#zl').textContent='หน้าต่างเวลา '+ZOOMS[zi]+' วินาที'}
-function draw(){
-  requestAnimationFrame(draw);
-  if(!$('#live')||$('#live').hidden)return;
-  const c=$('#cv'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
-  if(!w)return;
-  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
-  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  const W=ZOOMS[zi],last=hist.length?hist[hist.length-1].t:0;
-  const sc=$('#scrub');
-  if(paused){sc.max=Math.max(0,last-W/2).toFixed(1)}
-  const end=paused?last-parseFloat(sc.value||0):last,t0=end-W,L=36;
-  let lo=1e9,hi=-1e9;
-  for(const p of hist){if(p.m!=null&&p.t>=t0&&p.t<=end){if(p.m<lo)lo=p.m;if(p.m>hi)hi=p.m}}
-  if(target!=null){lo=Math.min(lo,target);hi=Math.max(hi,target)}
-  if(hi>=lo){const tc=(lo+hi)/2,tr=Math.max(14,hi-lo+5);yc+=(tc-yc)*.12;yr+=(tr-yr)*.12}
-  const X=tt=>L+(tt-t0)/W*(w-L-6),Y=m=>h*(.5-(m-yc)/yr);
-  const step=yr<=18?1:yr<=30?3:12;
-  g.font='11px Sora,sans-serif';g.textBaseline='middle';
-  for(let k=Math.ceil(yc-yr/2);k<=Math.floor(yc+yr/2);k++){
-    if(k%step!==0&&!(step===1))continue;
-    const y=Y(k),nat=NAMES[((k%12)+12)%12].length===1;
-    g.strokeStyle=nat?'rgba(255,255,255,.12)':'rgba(255,255,255,.05)';g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke();
-    if(nat||step>1){g.fillStyle='rgba(200,200,225,.7)';g.fillText(nameOf(k),2,y)}
-  }
-  if(target!=null){const y=Y(target);g.fillStyle='rgba(52,211,153,.1)';g.fillRect(L,Y(target+.25),w-L,Y(target-.25)-Y(target+.25));g.save();g.setLineDash([6,5]);g.strokeStyle='rgba(52,211,153,.85)';g.lineWidth=1.5;g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke();g.restore()}
-  const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#8b5cf6');gr.addColorStop(1,'#3b82f6');
-  g.strokeStyle=gr;g.lineWidth=3;g.lineJoin='round';g.lineCap='round';g.shadowColor='rgba(139,92,246,.9)';g.shadowBlur=10;
-  let pen=false,prev=null,lastPt=null;
-  g.beginPath();
-  for(const p of hist){
-    if(p.t<t0-1||p.t>end+1)continue;
-    if(p.m==null){pen=false;prev=null;continue}
-    const x=X(p.t),y=Y(p.m);
-    if(!pen||(prev!=null&&Math.abs(p.m-prev)>2.5))g.moveTo(x,y);else g.lineTo(x,y);
-    pen=true;prev=p.m;lastPt=[x,y,p.t];
-  }
-  g.stroke();g.shadowBlur=0;
-  if(lastPt&&!paused&&last-lastPt[2]<.3){g.fillStyle='#fff';g.beginPath();g.arc(lastPt[0],lastPt[1],4,0,7);g.fill()}
-  if(!hist.length){g.fillStyle='rgba(200,200,225,.5)';g.textAlign='center';g.font='13px "Noto Sans Thai",sans-serif';g.fillText(running?'รอเสียงร้อง…':'กดเริ่มฟังเสียงเพื่อดูกราฟ',w/2,h/2);g.textAlign='left'}
-  if(cx!=null&&cx>=L){
-    g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(cx,0);g.lineTo(cx,h);g.stroke();
-    const tt=t0+(cx-L)/(w-L-6)*W;let best=null;
-    for(const p of hist){if(p.m!=null&&Math.abs(p.t-tt)<.25&&(!best||Math.abs(p.t-tt)<Math.abs(best.t-tt)))best=p}
-    $('#tip').textContent=best?`${nameOf(Math.round(best.m))} · ${hzOf(best.m).toFixed(1)} Hz · ${(best.t).toFixed(1)} วินาที`:'ไม่มีเสียงที่ตรวจจับได้ ณ จุดนี้';
-  }
-}
-const cv=$('#cv');
-cv.addEventListener('pointerdown',e=>{cx=e.offsetX});
-cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')cx=e.offsetX});
+const STEPS=[
+['วัดก่อนฝึก',2,[0,2,4],4,'ร้องตาม 3 โน้ตตามธรรมชาติ','เก็บจุดเริ่มต้นไว้เทียบตอนจบ','ฟังให้จบก่อน แล้วร้อง “อา” ค้างไว้','เสียงสบาย ดังเท่าพูดคุย','ไม่ต้องพยายามให้สวย อัดได้โน้ตละครั้งเดียว'],
+['จับระดับเสียง',3,[0,2,4,2,0],4,'ฟังแล้วร้องให้ตรงโน้ต','เป็นพื้นฐานของการร้องไม่เพี้ยน','นึกเสียงในหัว 1 วินาที ฮัม “อืม” แล้วเปิดปากเป็น “อา”','เส้นฟ้าทับแถบม่วง คอไม่เกร็ง','ถ้าไถลหาโน้ต ให้ฟังซ้ำแล้วเริ่มเบา ๆ'],
+['คุมเสียงให้นิ่ง',3,[0,2],8,'ลากเสียงยาว 8 วินาที','ช่วยให้จบประโยคเพลงได้ไม่สั่นไม่ตก','หายใจให้ท้องและซี่โครงขยาย ปล่อยลมช้า ๆ','เส้นเรียบ ดังเท่ากันตลอด','ถ้าท้ายเสียงตก แปลว่าลมหมด ให้ปล่อยลมตอนต้นน้อยลง'],
+['เสียงสูง',3,[4,5,7],4,'ขึ้นสูงทีละนิดโดยไม่ตะโกน','ขยายช่วงเสียงที่ใช้ร้องเพลงได้','ร้อง “งี” หรือ “ยี” เบาลงกว่าเดิม ปล่อยกรามตก','เสียงบางและเบาลงได้ ไม่บีบคอ','ถ้าคอตึงหรือต้องเค้น ให้หยุดและข้าม'],
+['เสียงหลบ (ฟอลเซตโต)',2,[9,7,9],4,'ใช้เสียงบางเบาที่ต่างจากเสียงพูด (เสียงอก)','ร้องโน้ตสูงนุ่ม ๆ ได้โดยไม่ฝืน','ร้อง “ฮู” เหมือนนกฮูก หรือถอนหายใจจากสูงลงต่ำก่อน','เบา โปร่ง สั่นบริเวณอกน้อยลง','ถ้าลมรั่วมาก ให้ลดลมลง ไม่ใช่ดันแรงขึ้น ระบบวัดได้แค่ระดับเสียง แยกเสียงหลบจากเสียงอกไม่ได้'],
+['วัดหลังฝึก',2,[0,2,4],4,'ร้อง 3 โน้ตเดิมอีกครั้ง','ดูว่าเปลี่ยนไปจริงไหม','ทำแบบเดียวกับตอนแรก','สบาย ไม่เร่ง','อัดได้โน้ตละครั้งเดียว']];
+let S;const reset=()=>{S={i:-1,j:0,base:null,before:[],after:[],prev:{},saved:false,adj:0,clips:{b:[],a:[]}};target=null;hold=false};
+const avg=(a,k)=>Math.round(a.reduce((s,r)=>s+Math.abs(r[k]),0)/a.length);
+const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+function speak(t){const s=window.speechSynthesis;if(!s)return msg('เครื่องนี้อ่านออกเสียงไม่ได้ อ่านข้อความแทนได้');if(s.speaking){s.cancel();playing=0;return}
+const u=new SpeechSynthesisUtterance(t),v=s.getVoices().find(v=>/^th/i.test(v.lang));u.lang='th-TH';u.rate=.95;if(v)u.voice=v;else msg('ถ้าไม่ได้ยิน แปลว่าเครื่องนี้ไม่มีเสียงภาษาไทย');
+playing++;u.onend=u.onerror=()=>setTimeout(()=>playing=Math.max(0,playing-1),150);s.speak(u)}
+window.speechSynthesis?.getVoices();
+const SLOTS=[['sing','พูดเทียบกับร้องปกติ'],['chest','Chest voice (เสียงอก)'],['head','Head voice'],['falsetto','Falsetto (เสียงหลบ)'],['mixed','Mixed voice'],['high','เสียงสูง'],['transition','การเปลี่ยนผ่านระหว่างเสียง']];
+function idb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('avc',1);o.onupgradeneeded=()=>o.result.createObjectStore('c');o.onerror=no;o.onsuccess=()=>{const tx=o.result.transaction('c',mode),q=fn(tx.objectStore('c'));tx.oncomplete=()=>ok(q.result);tx.onerror=no}})}
+(async()=>{try{for(const[k]of SLOTS){const v=await idb('readonly',s=>s.get(k));if(v)clips[k]=v}}catch(e){}})();
+async function keep(k,url){clips[k]=url;try{await idb('readwrite',s=>s.put(url,k))}catch(e){msg('บันทึกลงเครื่องไม่ได้ เสียงจะหายเมื่อปิดหน้า')}}
+async function audio(url,rate){if(!url)return msg('ยังไม่มีเสียง');const a=new Audio(url);a.playbackRate=rate;a.preservesPitch=true;playing++;
+await new Promise(r=>{a.onended=a.onerror=r;a.play().catch(()=>{msg('เล่นเสียงนี้ไม่ได้');r()})});playing=Math.max(0,playing-1)}
+function examples(el,k){const name=SLOTS.find(s=>s[0]==k)[1];if(!clips[k]){const p=document.createElement('p');p.textContent=`ยังไม่มีเสียงคนจริงของ ${name} เพิ่มได้ที่แท็บ “เสียงครู”`;el.append(p);return}
+btns(el,[['ฟังเสียงคนจริง',()=>audio(clips[k],1)],['ฟังช้า',()=>audio(clips[k],.7)],['เทียบกับเสียงฉัน',async()=>{await audio(clips[k],1);await play()}]])}
+function voices(){const el=$('#voices');el.innerHTML='<h2>เสียงตัวอย่างจากคนจริง</h2><p>เว็บยังไม่มีเสียงคนติดมาด้วย นำเข้าไฟล์หรือให้ครูอัดตรงนี้ได้ เก็บเฉพาะในเครื่องนี้ ใช้เสียงที่คุณมีสิทธิ์ใช้</p>';
+for(const[k,n]of SLOTS){const h=document.createElement('h2');h.textContent=n;el.append(h);examples(el,k);
+const f=document.createElement('input');f.type='file';f.accept='audio/*';f.setAttribute('aria-label','นำเข้า '+n);f.onchange=async()=>{const x=f.files[0];if(!x)return;if(x.size>8e6)return msg('ไฟล์ใหญ่เกิน 8 MB');await keep(k,await dataURL(x));voices()};el.append(f);
+btns(el,[['อัดเสียงครู 8 วินาที',async()=>{if(!await openMic())return;await record(8);hold=false;if(lastClip){await keep(k,lastClip);lastClip=lastBuf=null;voices()}}]])}}
+function report(out,r){out.className='box';if(!r){out.textContent=advice(r);return}
+out.textContent='ระบบวัดจากเสียงจริง\n'+advice(r)+'\n\nต้องฟังเอง (ระบบประเมินไม่ได้) ติ๊กข้อที่ใช่';
+const boxes=['ออกเสียงสระชัดและคงรูป','มีเสียงลมปนเกินตั้งใจ','คอบีบหรือเกร็ง','เจ็บคอหรือเสียงแหบ'].map(t=>{const l=document.createElement('label'),c=document.createElement('input');l.style.display='block';c.type='checkbox';c.value=t;l.append(c,' '+t);out.append(l);
+c.onchange=()=>{r.ear=boxes.filter(b=>b.checked).map(b=>b.value);if(c.checked&&t.startsWith('เจ็บ'))msg('หยุดร้องและพักเสียง ถ้าแหบนานเกิน 2 สัปดาห์ควรพบแพทย์')};return c});
+const a=document.createElement('div');btns(out,[['ฟังเสียงฉันช้า',()=>audio(lastClip,.75)],['ถามครู AI เรื่องรอบนี้',()=>ask(JSON.stringify(r),a)]]);out.append(a)}
+function adapt(r,n){if(r.acc>=80&&r.wob<=25)return[Math.min(2,n+1),'ทำได้ดี รอบหน้าสูงขึ้นครึ่งเสียง'];if(r.acc<50||r.wob>45)return[Math.max(-3,n-1),'ยังไม่นิ่ง รอบหน้าลดลงครึ่งเสียง'];return[n,'รอบหน้าใช้ระดับเดิม']}
+async function findBase(){if(!await openMic())return;target=null;const v=(await record(4)).filter(x=>x!=null);hold=false;if(v.length<20){msg('ได้ยินเสียงไม่พอ ลองอีกครั้ง');return}store.base=Math.round(med(v));save();return store.base}
+function next(){const n=STEPS[S.i][2].length;if(++S.j>=n){S.i++;S.j=0;S.adj=0}hold=false;lesson()}
+function lesson(){const el=$('#lesson');
+if(S.i<0){el.innerHTML='<h2>หาโน้ตที่คุณร้องสบาย</h2><p>ร้อง “อา” ระดับเดียวกับเสียงพูด 4 วินาที เพื่อเลือกโน้ตให้พอดีกับคุณ ใช้ที่เงียบ และหยุดถ้าเจ็บคอ</p>';
+btns(el,[['เปิดไมค์แล้วอัดเสียง',async()=>{const b=await findBase();if(b==null)return;S.base=b;S.i=0;lesson()},'go']]);return}
+if(S.i>5)return summary(el);
+const[n,min,notes,sec,what,why,how,feel,fix]=STEPS[S.i],test=S.i==0?S.before:S.i==5?S.after:null,key=S.i+':'+S.j,goal=()=>S.base+notes[S.j]+(test?0:S.adj);target=goal();
+el.innerHTML=`<h2>ขั้น ${S.i+1}/6 ${n}</h2><p>ประมาณ ${min} นาที โน้ต ${S.j+1}/${notes.length} เป้าหมาย <b id="goal">${nn(target)}</b></p><dl><dt>ฝึกอะไรและเพื่ออะไร</dt><dd>${what} ${why}</dd><dt>วิธีทำ</dt><dd>${how}</dd><dt>ควรได้ยินและรู้สึก</dt><dd>${feel}</dd><dt>ข้อควรระวังและวิธีแก้</dt><dd>${fix}</dd></dl>`;
+const out=document.createElement('div');
+btns(el,[['ฟังครูอธิบาย',async()=>speak(`${n} ฝึก${what} เพราะ${why} วิธีทำ ${how} สิ่งที่ควรรู้สึก ${feel} ${fix}`)]]);
+examples(el,['sing','sing','sing','high','falsetto','sing'][S.i]);
+btns(el,[['โน้ตอ้างอิง (สังเคราะห์)',()=>tone(target=goal(),1.8)],['ร้องตาม',async()=>{if(test&&test[S.j])return msg('ขั้นทดสอบอัดได้โน้ตละครั้ง กด “ต่อไป”');if(!await openMic())return;const m=target=goal();$('#goal').textContent=nn(m);hold=false;msg('ฟังก่อน');await tone(m,1.6);await sleep(200);const r=stats(await record(sec),m);report(out,r);if(!r)return;
+if(test){test[S.j]=r;S.clips[S.i?'a':'b'][S.j]=lastClip}else{const[a,t]=adapt(r,S.adj);S.adj=a;out.prepend(t+(S.prev[key]!=null?` (ครั้งก่อน ${S.prev[key]}%)`:'')+'\n');S.prev[key]=r.acc}},'go']]);
+btns(el,[['ฟังเสียงตัวเอง',play],['ต่อไป',async()=>{if(test&&!test[S.j])return msg('ร้องโน้ตนี้ให้ระบบวัดก่อน');next()}],[test?'ออกจากบทเรียน':'ข้ามขั้นนี้',async()=>{if(test)reset();else{S.i++;S.j=0;S.adj=0;hold=false}lesson()}]]);
+el.append(out)}
+function summary(el){target=null;const b=S.before,a=S.after,d=avg(a,'acc')-avg(b,'acc');
+if(!S.saved){S.saved=true;store.sessions.push({d:new Date().toLocaleDateString('th-TH'),b:avg(b,'acc'),a:avg(a,'acc'),bw:avg(b,'wob'),aw:avg(a,'wob')});save()}
+const rows=[['ตรงเป้า %','acc'],['เพี้ยน (เซนต์)','off'],['แกว่ง (เซนต์)','wob'],['ท้ายเสียงเลื่อน','drift'],['ความดังแกว่ง dB','loud'],['เสียงขาด','gaps']].map(([t,k])=>`${t}: ${avg(b,k)} → ${avg(a,k)}`).join('\n');
+el.innerHTML=`<h2>${d>=5?'รอบนี้ร้องตรงขึ้น':d<=-5?'รอบนี้ความแม่นยำลดลง':'ความแม่นยำใกล้เคียงเดิม'}</h2><div class="box">${rows}</div><p>วัดจากโน้ตเดิม 3 ตัว เวลาอัดเท่ากัน เป็นผลเบื้องต้นของวันเดียว</p>`;
+b.forEach((r,j)=>{const p=document.createElement('p');p.textContent=`โน้ต ${nn(S.base+[0,2,4][j])}: ${r.acc}% → ${a[j].acc}%`;el.append(p);btns(el,[['ฟังก่อนฝึก',()=>audio(S.clips.b[j],1)],['ฟังหลังฝึก',()=>audio(S.clips.a[j],1)]])});
+const out=document.createElement('div');out.className='box';
+btns(el,[['ขอคำแนะนำจากครู AI',()=>ask('สรุปจุดแข็ง จุดที่ควรพัฒนา และแบบฝึกถัดไป\n'+JSON.stringify({before:b,after:a}),out),'go'],['เริ่มรอบใหม่',async()=>{reset();lesson()}]]);el.append(out)}
+const LV=[['ทำความเข้าใจ',[7],6,1,'Chest voice คือเสียงแบบตอนพูด รู้สึกสั่นที่อก Falsetto เส้นเสียงสั่นแค่ขอบและมักปิดไม่สนิท เสียงจึงโปร่งเบา Head voice อยู่ช่วงสูงเหมือนกัน แต่เส้นเสียงปิดได้ดีกว่า เสียงแน่นและก้องกว่า โน้ตเดียวกันร้องได้ทั้งสองแบบ จึงแยกจากระดับเสียงอย่างเดียวไม่ได้','ถอนหายใจ “ฮา” จากสูงลงต่ำเบา ๆ สังเกตจุดที่เนื้อเสียงเปลี่ยน'],
+['ค้นหาเสียงหลบ',[9],4,0,'เพื่อรู้จักความรู้สึกของเสียงหลบโดยไม่ต้องดัน','ร้อง “ฮู” เบา ๆ เหมือนนกฮูก ปากกลม คอผ่อน'],
+['คุมให้คงที่',[9],7,0,'ความนิ่งทำให้นำไปใช้ในเพลงได้','ลาก “ฮู” ด้วยลมช้าและเท่ากัน'],
+['ลดเสียงลมรั่ว',[9],6,0,'ลมรั่วมากทำให้หมดลมเร็ว','ร้อง “วี” ใช้ลมน้อยลงโดยไม่ดัน เทียบค่าความชัดกับครั้งก่อนของคุณ ค่านี้ขึ้นกับไมค์และเสียงรบกวนด้วย'],
+['จากเสียงอกเป็นเสียงหลบ',[4],6,1,'เพื่อสลับเสียงได้อย่างตั้งใจ','ร้อง “อา” ต่ำ แล้วพลิกเป็น “ฮู” สูง มีรอยต่อหนึ่งครั้งถือว่าปกติ'],
+['เชื่อมกับเสียงปกติ',[4],8,1,'เพื่อลดรอยต่อเวลาร้องข้ามช่วง','ร้อง “งู” ไถลจากสูงลงต่ำช้า ๆ ตั้งเป้าให้เสียงกระโดดน้อยลง'],
+['ใช้ในเพลง',[4,7,9,7],4,0,'เพื่อใช้เสียงหลบกับทำนอง','ร้อง “ฮู” ตามทำนองสั้นที่แต่งขึ้น ทีละโน้ต']];
+let L=0,K=0,adj=0;
+function academy(){const el=$('#academy');el.innerHTML='<h2>Falsetto Academy</h2><p>ร้องเบา ๆ เสมอ เจ็บคอหรือแหบให้หยุด</p>';
+btns(el,LV.map((v,i)=>[`${i+1}${store['lv'+i]?' ✓':''}`,async()=>{L=i;K=0;adj=0;hold=false;academy()},i==L?'go':'']));
+const[n,notes,sec,glide,why,how]=LV[L],goal=()=>store.base+notes[K%notes.length]+adj;target=!glide&&store.base!=null?goal():null;
+el.insertAdjacentHTML('beforeend',`<h2>ระดับ ${L+1}: ${n}</h2><p>${why}</p><p><b>แบบฝึก:</b> ${how}</p>`);
+if(store.base==null){btns(el,[['วัดโน้ตเสียงพูดก่อน (4 วินาที)',async()=>{if(await findBase()!=null)academy()},'go']]);return}
+btns(el,[['ฟังครูอธิบาย',async()=>speak(`${n} ${why} แบบฝึก ${how}`)]]);examples(el,L==4||L==5?'transition':'falsetto');if(L==0)examples(el,'head');
+const out=document.createElement('div'),lab=document.createElement('p');lab.textContent=glide?'ด่านนี้ฝึกไถลเสียง ไม่ให้คะแนนความตรง':'โน้ตเป้าหมาย '+nn(goal());el.append(lab);
+btns(el,[...(glide?[]:[['โน้ตอ้างอิง (สังเคราะห์)',()=>tone(target=goal(),1.8)]]),['อัดแบบฝึก',async()=>{if(!await openMic())return;const m=glide?null:goal();target=m;hold=false;if(m!=null){lab.textContent='โน้ตเป้าหมาย '+nn(m);await tone(m,1.6);await sleep(200)}
+const f=await record(sec);if(glide){const v=f.filter(x=>x!=null);out.className='box';if(v.length<15){out.textContent=advice(null);return}const x=features(f);out.textContent=`วัดได้: ต่ำสุด ${nn(Math.min(...v))} สูงสุด ${nn(Math.max(...v))} เสียงขาด ${x.gaps} ครั้ง เสียงกระโดด ${x.jumps} ครั้ง\nฟังย้อนหลังเพื่อดูว่าเนื้อเสียงเปลี่ยนตรงไหน`;return}
+const r=stats(f,m);report(out,r);if(!r)return;const[a,t]=adapt(r,adj);adj=a;K++;if(r.acc>=70&&r.wob<=35){store['lv'+L]=1;save()}out.prepend(t+'\n')},'go'],['ฟังเสียงตัวเอง',play]]);el.append(out)}
+function live(){const el=$('#live');el.innerHTML='<p>เลือกโน้ตเป้าหมาย หรือปล่อยอิสระเพื่อดูโน้ตที่ร้อง</p><select aria-label="โน้ตเป้าหมาย"><option value="">อิสระ</option></select>';
+const s=el.querySelector('select');for(let m=43;m<=79;m++)s.add(new Option(nn(m),m));s.onchange=()=>{target=s.value?+s.value:null;hold=false};
+btns(el,[['เปิดไมค์',async()=>{hold=false;await openMic()},'go'],['โน้ตอ้างอิง',async()=>{if(target!=null)await tone(target,2)}],['อัด 8 วินาที',async()=>{if(await openMic())await record(8)}],['เล่นเสียงที่อัด',play],['กราฟสด',async()=>{hold=false;trace=[]}]])}
+function progress(){const el=$('#progress'),s=store.sessions;
+el.innerHTML=`<h2>พัฒนาการ</h2><p>ฝึกครบ ${s.length} รอบ ใน ${new Set(s.map(x=>x.d)).size} วัน<br>ช่วงเสียงที่ตรวจพบ: ${store.lo==null?'ยังไม่มีข้อมูล':nn(store.lo)+' ถึง '+nn(store.hi)+' (เบื้องต้น)'}</p>`+(s.length?s.slice(-10).map(x=>`<p>${x.d}: ก่อน ${+x.b}% หลัง ${+x.a}%<span class="bar" style="display:block;width:${+x.b}%;opacity:.4"></span><span class="bar" style="display:block;width:${+x.a}%"></span></p>`).join(''):'<p>ทำบทเรียน 15 นาทีให้จบ ผลจะแสดงที่นี่</p>');
+let sure=false;btns(el,[['ลบข้อมูลทั้งหมด',async()=>{if(!sure){sure=true;return msg('กดอีกครั้งเพื่อยืนยันการลบ')}store={sessions:[],lo:null,hi:null};save();progress()}]])}
+function teacher(){const el=$('#teacher');el.innerHTML='<h2>ถามครู AI</h2><p>ครู AI อ่านค่าที่วัดได้และข้อที่คุณติ๊ก ยังฟังเสียงโดยตรงไม่ได้</p><textarea rows="3" placeholder="เช่น ทำไมร้องท่อนสูงแล้วเจ็บคอ"></textarea>';const out=document.createElement('div');out.className='box';
+btns(el,[['ส่งคำถาม',async()=>{const q=el.querySelector('textarea').value.trim();if(q)await ask('คำถาม: '+q+'\nประวัติล่าสุด: '+JSON.stringify(store.sessions.slice(-3)),out)},'go']]);el.append(out)}
 
-$('#go').onclick=()=>running?stop():start();
-$('#pz').onclick=()=>{
-  paused=!paused;$('#pz').textContent=paused?'เล่นต่อ':'หยุดชั่วคราว';
-  const sc=$('#scrub');sc.hidden=!paused;if(!paused){sc.value=0;$('#tip').textContent='แตะกราฟเพื่อดูโน้ตและความถี่ ณ จุดนั้น'}
-  else if(!running)sc.hidden=false;
-};
-$('#zo').onclick=()=>{zi=Math.min(ZOOMS.length-1,zi+1);updZ()};
-$('#zi').onclick=()=>{zi=Math.max(0,zi-1);updZ()};
-$('#cl').onclick=()=>{hist=[];t=0;voiced=[];recent=[];disp=[];nVoiced=0;cx=null;$('#scrub').value=0;$('#rng').textContent='–';$('#stab').textContent='–'};
-
-/* ---------- Router ---------- */
-async function route(){
-  const v=location.hash==='#live'?'live':'home';
-  $('#home').hidden=v!=='home';$('#live').hidden=v!=='live';
-  if(v==='home'){if(running)await stop();renderHome()}
-}
-addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop()});
-addEventListener('pagehide',()=>{if(running)stop()});
-updZ();openDB().then(()=>{route();draw()});
+function show(t){if(busy)return;window.speechSynthesis?.cancel();playing=0;target=null;hold=false;trace=[];msg('');
+for(const b of document.querySelectorAll('nav button')){b.setAttribute('aria-selected',b.dataset.t===t);$('#'+b.dataset.t).hidden=b.dataset.t!==t}
+({lesson,academy,voices,live,progress,teacher})[t]();draw()}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.t);
+reset();show('lesson');
 </script>
 </body>
 </html>
