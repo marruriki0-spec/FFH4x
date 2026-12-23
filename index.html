@@ -2,216 +2,197 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI Vocal Coach</title>
-<meta name="claude:search" content="A Thai singing trainer that uses the microphone for live pitch detection. It guides a 15-minute lesson with reference tones, a before and after comparison, a free voice analyzer and progress history, in a dark studio look.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07140f">
+<title>Snooker Lab — Realistic Training Simulator</title>
 <style>
-:root{color-scheme:dark;--bg:#0a0c1a;--panel:#141833;--line:#2b3158;--text:#eef0ff;--mute:#a9afd4;--violet:#9b7bff;--cyan:#45d6ff;--warn:#ffc46b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(90% 40% at 50% 0,#2a1d63,transparent),var(--bg);color:var(--text);font:16px/1.65 'IBM Plex Sans Thai',sans-serif;min-height:100vh}
-main{max-width:680px;margin:auto;padding:16px}
-h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.2rem;margin:12px 0 4px}
-button,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
-button{cursor:pointer}button:focus-visible{outline:2px solid var(--cyan)}
-.go{background:var(--violet);border-color:var(--violet);color:#0a0c1a;font-weight:700}
-nav,.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-nav button[aria-selected=true]{border-color:var(--cyan);color:var(--cyan)}
-canvas{width:100%;height:240px;background:#070916;border:1px solid var(--line);border-radius:14px;display:block}
-#now{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
-#now b{font-size:1.8rem;color:var(--cyan);min-width:3.5em}
-#msg{color:var(--warn);min-height:1.6em}
-dt{color:var(--cyan);font-weight:500}dd{margin:0 0 6px}
-.box{border-left:3px solid var(--violet);padding:4px 12px;margin:10px 0;white-space:pre-line}
-.busy section button{opacity:.45;pointer-events:none}
-.bar{height:8px;border-radius:4px;background:var(--violet);margin:2px 0}
-textarea{width:100%}
+:root{--bg:#07140f;--panel:#10231b;--panel2:#173126;--line:#2b4b3b;--gold:#e8c77b;--muted:#a9b9ae;--white:#f4f5ee;--green:#0c6b43}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:pan-y}
+#app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#183629 0,#07140f 65%)}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #294536;background:#091810eF;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:.04em}.logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#d9f3b6,#368b55 45%,#123d2a 75%);box-shadow:0 0 18px #4cbb7355}
+.brand small{display:block;font-size:9px;color:var(--gold);letter-spacing:.18em;font-weight:700}
+.status{font-size:10px;color:#b8d0bf;border:1px solid #365443;border-radius:20px;padding:6px 9px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:180px;background:linear-gradient(#0a1711,#08120e);overflow:hidden}
+#scene{width:100%;height:100%;display:block}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.pill{background:#07140fdb;border:1px solid #49634f;border-radius:20px;padding:6px 9px;font-size:10px;color:#e8e9dc;backdrop-filter:blur(8px)}
+.hudright{position:absolute;right:12px;top:12px;display:flex;gap:7px}
+.iconbtn{border:1px solid #49634f;background:#07140fdb;color:white;border-radius:12px;padding:8px 10px;font-size:12px}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#07140fd9;border:1px solid #49634f;border-radius:20px;padding:7px 12px;font-size:10px;color:#e6e8d9;pointer-events:none}
+#panel{height:45%;min-height:280px;max-height:440px;overflow:auto;background:linear-gradient(180deg,#10231b,#091710);border-top:1px solid #355442;padding:12px 13px calc(14px + env(safe-area-inset-bottom));}
+.tabs{display:flex;gap:6px;margin-bottom:11px;overflow:auto}.tab{white-space:nowrap;border:1px solid var(--line);background:#10231b;color:#aebfb2;border-radius:10px;padding:8px 12px;font-size:11px}.tab.active{background:#244633;color:#fff;border-color:#66866a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.card{background:#12271e;border:1px solid #2b4938;border-radius:14px;padding:10px;min-width:0}.card h3{margin:0 0 7px;font-size:11px;color:var(--gold);letter-spacing:.04em}.sub{font-size:10px;color:var(--muted)}
+.controlrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.controlrow label{font-size:11px;color:#dce6dc}.val{font-variant-numeric:tabular-nums;font-size:11px;color:var(--gold);min-width:38px;text-align:right}
+input[type=range]{width:100%;accent-color:#d8bb72;height:24px}
+.rangebox{width:100%}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid #52715b;background:#1a3828;color:#f3f3e9;border-radius:11px;padding:9px 11px;font-size:11px;font-weight:700}.btn.primary{background:linear-gradient(135deg,#d7bd7d,#9f793e);color:#1b1b12;border:0}.btn:active{transform:scale(.98)}.btn.small{padding:7px 9px}
+#strike{width:100%;margin-top:9px;padding:14px;border:0;border-radius:13px;background:linear-gradient(100deg,#e8cd88,#b58c4c);color:#1a1a11;font-weight:900;font-size:14px;letter-spacing:.06em;box-shadow:0 5px 20px #c59d4a35}
+#strike:disabled{opacity:.4}
+.spinwrap{display:flex;gap:12px;align-items:center}.spinpad{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4f0dc,#c7c5b4 65%,#77796f);border:4px solid #7c866e;position:relative;touch-action:none;flex:none;box-shadow:inset 0 2px 10px #0006,0 4px 10px #0005}
+.spinpad:before{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:1px;background:#7e8776}.spinpad:after{content:"";position:absolute;top:50%;left:8%;right:8%;height:1px;background:#7e8776}
+#spinDot{position:absolute;width:12px;height:12px;border-radius:50%;background:#c52e23;border:2px solid #fff;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0009;z-index:2}
+.spinlabels{font-size:9px;color:#6c766a;position:absolute}.spininfo{font-size:10px;color:var(--muted);line-height:1.55}
+.modecontent{display:none}.modecontent.active{display:block}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.metric{background:#0c1b14;border-radius:10px;padding:8px;text-align:center}.metric b{display:block;font-size:15px;color:var(--gold)}.metric span{font-size:9px;color:var(--muted)}
+#coach{font-size:11px;line-height:1.55;color:#d9e4d8;min-height:38px}
+select{background:#0a1a12;color:#fff;border:1px solid #44604d;border-radius:9px;padding:8px;font-size:11px;max-width:100%}
+footer{font-size:9px;color:#718477;text-align:center;padding:5px}
+@media(min-width:760px){main{flex-direction:row}#stage{height:100%;}#panel{width:380px;height:100%;max-height:none;border-top:0;border-left:1px solid #355442}header{height:64px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<div id="app">
+<header><div class="brand"><div class="logo"></div><div> SNOOKER LAB <small>REALISTIC TRAINING SIMULATOR</small></div></div><div class="status">● TRAINING MODE</div></header>
 <main>
-<h1>AI Vocal Coach</h1>
-<nav><button data-t="lesson">ฝึก 15 นาที</button><button data-t="academy">เสียงหลบ</button><button data-t="voices">เสียงครู</button><button data-t="live">วิเคราะห์เสียง</button><button data-t="progress">พัฒนาการ</button><button data-t="teacher">ครู AI</button></nav>
-<canvas id="cv" aria-label="กราฟระดับเสียง"></canvas>
-<div id="now"><b id="note">–</b><span id="info">เส้นม่วงคือเป้าหมาย เส้นฟ้าคือเสียงคุณ</span></div>
-<div id="msg" role="status"></div>
-<section id="lesson"></section>
-<section id="academy" hidden></section><section id="voices" hidden></section><section id="live" hidden></section>
-<section id="progress" hidden></section>
-<section id="teacher" hidden></section>
+<section id="stage"><canvas id="scene"></canvas><div id="loading">กำลังเตรียมโต๊ะสนุกเกอร์ 3D…</div><div class="hud"><div class="pill" id="modePill">STRAIGHT POT</div><div class="pill" id="turnPill">พร้อมแทง</div></div><div class="hudright"><button class="iconbtn" id="viewBtn">มุมมอง ↗</button><button class="iconbtn" id="resetBtn">รีเซ็ต ⟲</button></div><div id="hint">ลากบนโต๊ะเพื่อเล็ง • ปรับจุดแทงที่แผงด้านล่าง</div></section>
+<section id="panel">
+<div class="tabs"><button class="tab active" data-tab="aim">เล็ง & แทง</button><button class="tab" data-tab="spin">ปรับลูก</button><button class="tab" data-tab="drills">แบบฝึก</button><button class="tab" data-tab="coach">สถิติ & โค้ช</button></div>
+<div id="aim" class="modecontent active">
+<div class="grid">
+<div class="card"><h3>กำลังแทง</h3><div class="controlrow"><label>แรงแทง</label><span class="val" id="powerVal">55%</span></div><input id="power" type="range" min="5" max="100" value="55"><div class="controlrow"><label>มุมยกไม้คิว</label><span class="val" id="elevVal">0°</span></div><input id="elev" type="range" min="0" max="35" value="0"></div>
+<div class="card"><h3>ทิศทาง</h3><div class="controlrow"><label>ปรับละเอียด</label><span class="val" id="angleVal">0°</span></div><input id="angle" type="range" min="-45" max="45" value="0"><div class="btnrow"><button class="btn small" id="left">↶ 1°</button><button class="btn small" id="right">↷ 1°</button><button class="btn small" id="line">แนวเล็ง</button></div></div>
+</div>
+<div class="card" style="margin-top:9px"><h3>รูปแบบการแทง</h3><div class="btnrow"><button class="btn small" data-shot="normal">ธรรมดา</button><button class="btn small" data-shot="follow">Follow</button><button class="btn small" data-shot="stun">Stun</button><button class="btn small" data-shot="draw">Draw</button></div><div class="sub" style="margin-top:6px">รูปแบบการแทงจะตั้งค่าจุดสัมผัสลูกขาวให้โดยอัตโนมัติ คุณยังปรับเองได้ในแท็บ “ปรับลูก”</div></div>
+<button id="strike">แทงลูก  ▶</button>
+</div>
+<div id="spin" class="modecontent">
+<div class="grid">
+<div class="card"><h3>จุดสัมผัสลูกขาว (English)</h3><div class="spinwrap"><div class="spinpad" id="spinpad"><div id="spinDot"></div></div><div class="spininfo">แตะหรือลากจุดสีแดงบนลูกขาว<br><br>บน = Top spin<br>ล่าง = Back spin<br>ซ้าย / ขวา = Side spin<br><br><b id="spinText" style="color:var(--gold)">Center ball</b></div></div></div>
+<div class="card"><h3>ผลของสปิน</h3><div class="sub" id="spinExplain">แทงกลางลูกขาว: ลูกขาวจะเคลื่อนต่อหลังชนตามโมเมนตัม</div><div class="controlrow"><label>ความแรงไซด์</label><span class="val" id="sideVal">0%</span></div><div class="controlrow"><label>ความแรงตาม/ถอย</label><span class="val" id="vertVal">0%</span></div></div>
+</div>
+</div>
+<div id="drills" class="modecontent">
+<div class="card"><h3>เลือกแบบฝึกซ้อม</h3><select id="drillSelect" style="width:100%"><option value="straight">Straight Pot — แทงตรง</option><option value="angle">Cut Shot — แทงบาง</option><option value="position">Cue Ball Control — คุมลูกขาว</option><option value="cushion">Cushion — แทงชิ่ง</option></select><p class="sub" id="drillDesc">ฝึกเล็งลูกแดงลงหลุมมุมขวาล่าง เน้นแทงตรงและคุมแรง</p><button class="btn primary" id="loadDrill">เริ่มแบบฝึกนี้</button></div>
+<div class="card" style="margin-top:9px"><h3>เป้าหมาย</h3><div id="goal" class="sub">แทงลูกแดงลงหลุมให้ได้ โดยใช้แรงเท่าที่จำเป็น</div></div>
+</div>
+<div id="coach" class="modecontent">
+<div class="card"><h3>AI Training Coach</h3><div id="coach">เริ่มจากแทงลูกเพื่อเก็บข้อมูลการฝึก ระบบจะประเมินมุม แรง และผลลัพธ์จากการจำลอง</div><div class="metrics"><div class="metric"><b id="shots">0</b><span>จำนวนครั้ง</span></div><div class="metric"><b id="pots">0</b><span>ลงหลุม</span></div><div class="metric"><b id="accuracy">0%</b><span>อัตราลงหลุม</span></div></div></div>
+<div class="card" style="margin-top:9px"><h3>คำแนะนำ</h3><div class="sub">• เริ่มจากแทงตรงด้วยแรง 35–55%<br>• ฝึกจุดสัมผัสกลางลูกก่อนใส่สปิน<br>• เมื่อแทงบาง ให้เพิ่มแรงเล็กน้อยเพื่อชดเชยการชนเฉียง<br>• ดูตำแหน่งลูกขาวหลังชนทุกครั้ง</div></div>
+</div>
+<footer>จำลองเพื่อการฝึกเบื้องต้น • ฟิสิกส์เป็นโมเดลประมาณ ไม่ใช่เครื่องวัดโต๊ะจริง</footer>
+</section>
 </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const nn=m=>{const r=Math.round(m);return NAMES[(r%12+12)%12]+(Math.floor(r/12)-1)};
-const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
-let ac,an,stream,buf,lastBuf,gate=.01,target=null,trace=[],t0=0,dur=4,collect=null,hold=false,busy=false,recent=[],sample=null,playing=0,meta=[],lastClip=null,clips={};
-let store={sessions:[],lo:null,hi:null};
-try{Object.assign(store,JSON.parse(localStorage.getItem('avc')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('avc',JSON.stringify(store))}catch(e){}};
-const msg=t=>$('#msg').textContent=t;
-(async()=>{try{sample=await window.claude?.use('sample')}catch(e){}})();
-
-function yin(x,sr){const W=1024,max=Math.min(W,sr/65|0),min=sr/1100|0,d=new Float32Array(max);let sum=0;
-for(let t=1;t<max;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}sum+=s;d[t]=s*t/sum}
-for(let t=min;t<max-1;t++)if(d[t]<.2){while(t<max-2&&d[t+1]<d[t])t++;const a=d[t-1],b=d[t],c=d[t+1],n=a+c-2*b;return[sr/(t+(n?(a-c)/(2*n):0)),b]}
-return null}
-const rms=()=>{an.getFloatTimeDomainData(buf);return Math.sqrt(buf.reduce((s,v)=>s+v*v,0)/buf.length)};
-const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();return ac.resume()};
-
-async function openMic(){
-if(an){await ctx();return true}
-try{await ctx();
-stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(stream).connect(an);buf=new Float32Array(2048);
-msg('กำลังวัดเสียงรอบข้าง เงียบสักครู่');const n=[];for(let i=0;i<10;i++){await sleep(90);n.push(rms())}
-gate=Math.min(.04,Math.max(.006,med(n)*2.5));setInterval(tick,45);msg('ไมค์พร้อม');return true
-}catch(e){msg('เปิดไมค์ไม่ได้: ถ้าเพิ่งกดอนุญาตให้กดอีกครั้ง ถ้าอยู่ในแอป Claude ให้เปิดลิงก์นี้ใน Chrome หรือ Safari');return false}}
-
-function tick(){let m=null,c=1;const lv=rms();if(!playing&&lv>gate){const y=yin(buf,ac.sampleRate);if(y){m=69+12*Math.log2(y[0]/440);c=y[1]}}
-const now=performance.now();
-if(m==null)recent=[];else{recent.push(m);if(recent.length>15)recent.shift();
-if(recent.length==15){const c=med(recent);if(recent.every(v=>Math.abs(v-c)<.6)){const lo=Math.min(store.lo??c,c),hi=Math.max(store.hi??c,c);if(lo!==store.lo||hi!==store.hi){store.lo=lo;store.hi=hi;save()}}}}
-if(collect){collect.push(m);meta.push([20*Math.log10(lv+1e-6),1-c])}
-if(!hold){trace.push([now,m]);if(!collect)while(trace[0][0]<now-6000)trace.shift()}
-$('#note').textContent=m==null?'–':nn(m);
-if(m!=null){const ref=target??Math.round(m),c=Math.round((m-ref)*100);$('#info').textContent=`${(440*2**((m-69)/12)).toFixed(1)} Hz, ${c>0?'+':''}${c} เซนต์จาก ${nn(ref)}`}
-draw()}
-
-function draw(){const c=$('#cv'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;
-if(c.width!==Math.round(w*r)){c.width=w*r;c.height=h*r}
-const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-const last=[...trace].reverse().find(p=>p[1]!=null),mid=target??(last?Math.round(last[1]):60),u=h/14,Y=m=>h/2-(m-mid)*u;
-g.font='11px sans-serif';for(let k=-6;k<=6;k++){g.fillStyle='#232850';g.fillRect(0,Y(mid+k),w,1);g.fillStyle='#8b91bb';g.fillText(nn(mid+k),4,Y(mid+k)-2)}
-if(target!=null){g.fillStyle='#9b7bff44';g.fillRect(0,Y(target+.5),w,u);g.fillStyle='#9b7bff';g.fillRect(0,Y(target)-1,w,2)}
-const rec=collect||hold,start=rec?t0:performance.now()-6000,span=rec?dur*1000:6000;
-g.strokeStyle='#45d6ff';g.lineWidth=3;g.beginPath();let pen=false;
-for(const[t,m]of trace){if(m==null){pen=false;continue}const x=(t-start)/span*w;pen?g.lineTo(x,Y(m)):g.moveTo(x,Y(m));pen=true}g.stroke();
-if(buf){g.strokeStyle='#45d6ff55';g.lineWidth=1;g.beginPath();for(let x=0;x<w;x++){const y=h-18+buf[x/w*2048|0]*60;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
-
-async function tone(m,sec){await ctx();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
-o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.5,.3,.15,.08])));
-o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.3,t+.08);v.gain.setValueAtTime(.3,t+sec-.2);v.gain.linearRampToValueAtTime(0,t+sec);
-o.connect(v).connect(ac.destination);o.start(t);o.stop(t+sec);await quiet(sec)}
-async function play(){if(!lastBuf)return msg('ยังไม่มีเสียงที่อัดไว้');await ctx();const s=ac.createBufferSource();s.buffer=lastBuf;s.connect(ac.destination);s.start();await quiet(lastBuf.duration)}
-async function quiet(sec){playing++;try{await sleep(sec*1000+120)}finally{playing--}}
-
-async function record(sec){window.speechSynthesis?.cancel();playing=0;hold=false;dur=sec;lastBuf=lastClip=null;meta=[];let rec,parts=[];
-try{rec=new MediaRecorder(stream);rec.ondataavailable=e=>parts.push(e.data);rec.start()}catch(e){rec=null}
-msg(`ร้องได้เลย ${sec} วินาที`);trace=[];t0=performance.now();collect=[];await sleep(sec*1000);
-const f=collect;collect=null;hold=true;
-if(rec){await new Promise(r=>{rec.onstop=r;rec.stop()});try{const bl=new Blob(parts,{type:rec.mimeType});lastClip=await dataURL(bl);lastBuf=await ac.decodeAudioData(await bl.arrayBuffer())}catch(e){}}
-msg('อัดเสร็จแล้ว');return f}
-
-function features(f){const i=f.map((x,k)=>x!=null?k:-1).filter(k=>k>=0);let gaps=0,jumps=0;
-for(let k=1;k<i.length;k++){if(i[k]-i[k-1]>4)gaps++;else if(Math.abs(f[i[k]]-f[i[k-1]])>2)jumps++}
-const db=i.map(k=>meta[k][0]),u=db.reduce((s,v)=>s+v,0)/db.length;
-return{gaps,jumps,loud:+Math.sqrt(db.reduce((s,v)=>s+(v-u)**2,0)/db.length).toFixed(1),clear:Math.round(med(i.map(k=>meta[k][1]))*100)}}
-function stats(f,m){const v=f.filter(x=>x!=null);if(v.length<15||v.length<f.length*.35)return null;
-const c=v.slice(5).map(x=>(x-m)*100),o=med(c),n=c.length/3|0;
-return{...features(f),acc:Math.round(c.filter(x=>Math.abs(x)<=50).length/c.length*100),off:Math.round(o),wob:Math.round(med(c.map(x=>Math.abs(x-o)))),drift:Math.round(med(c.slice(-n))-med(c.slice(0,n)))}}
-function advice(r){if(!r)return'ได้ยินเสียงร้องไม่พอ จึงไม่ให้คะแนน ร้องให้ยาวและเข้าใกล้ไมค์อีกนิด';
-const t=[`ตรงเป้า ${r.acc}% เพี้ยนกลาง ${r.off} เซนต์ แกว่ง ${r.wob} เซนต์`,`ความดังแกว่ง ${r.loud} dB เสียงขาด ${r.gaps} ครั้ง ความชัดของคลื่นเสียง ${r.clear}/100`];
-if(Math.abs(Math.abs(r.off)-1200)<150)t.push('คุณร้องคนละช่วงคู่แปด ฟังโน้ตอ้างอิงแล้วเลื่อนเสียง'+(r.off>0?'ลง':'ขึ้น'));
-else if(r.off>35)t.push('สูงกว่าเป้า: ลดแรงดัน ฮัมเบา ๆ แล้วเลื่อนลงหาเส้นม่วง');
-else if(r.off<-35)t.push('ต่ำกว่าเป้า: สูดลมใหม่ ปล่อยลมต่อเนื่อง แล้วเลื่อนขึ้นหาเส้นม่วง');
-if(r.wob>25)t.push('เสียงแกว่ง: พ่นลม “ซ” ให้เท่ากัน 8 วินาที แล้วร้องด้วยลมแบบเดิม');
-if(r.drift<-25)t.push('ท้ายเสียงตก: ปล่อยลมตอนต้นให้น้อยลง');if(r.drift>25)t.push('ท้ายเสียงดันสูง: ผ่อนแรงช่วงท้าย');
-if(r.gaps)t.push('เสียงขาด: หายใจก่อนเริ่ม แล้วลากต่อเนื่อง');if(r.loud>4)t.push('ดังเบาไม่เท่ากัน: คุมแรงลมและถือไมค์ระยะเดิม');
-return t.join('\n')}
-async function ask(q,out){if(!sample){out.textContent='ตอนนี้เชื่อมต่อครู AI ไม่ได้ ใช้คำแนะนำจากตัวเลขแทนได้';return}
-out.textContent='กำลังถามครู AI…';
-try{const r=await sample('คุณเป็นครูสอนร้องเพลงที่ใจเย็น ตอบภาษาไทยง่าย ๆ ไม่เกิน 10 บรรทัด ไม่ใช้ markdown อธิบายศัพท์ทุกคำ คุณไม่ได้ยินเสียงผู้เรียน มีแค่ตัวเลขจากการตรวจระดับเสียง (acc=% ตรงเป้า, off=เพี้ยนเป็นเซนต์, wob=แกว่งเป็นเซนต์, drift=ท้ายเสียงเลื่อน, loud=ความดังแกว่ง dB, gaps=เสียงขาด, jumps=เสียงกระโดด, clear=ความชัดของคลื่น 0-100 ใช้เทียบกับตัวเองเท่านั้น, ear=สิ่งที่ผู้เรียนฟังเอง) ห้ามเดาสิ่งที่ตัวเลขไม่บอก ถ้าเจ็บคอหรือเสียงแหบให้หยุดพัก\n'+q,{cache:false});out.textContent=r.text}catch(e){out.textContent='ครู AI ตอบไม่ได้ในตอนนี้ ลองใหม่ภายหลัง'}}
-
-async function run(fn){if(busy)return;busy=true;document.body.classList.add('busy');try{await fn()}finally{busy=false;document.body.classList.remove('busy')}}
-function btns(el,list){const d=document.createElement('div');d.className='row';for(const[l,f,c]of list){const b=document.createElement('button');b.textContent=l;if(c)b.className=c;b.onclick=()=>run(f);d.append(b)}el.append(d)}
-
-const STEPS=[
-['วัดก่อนฝึก',2,[0,2,4],4,'ร้องตาม 3 โน้ตตามธรรมชาติ','เก็บจุดเริ่มต้นไว้เทียบตอนจบ','ฟังให้จบก่อน แล้วร้อง “อา” ค้างไว้','เสียงสบาย ดังเท่าพูดคุย','ไม่ต้องพยายามให้สวย อัดได้โน้ตละครั้งเดียว'],
-['จับระดับเสียง',3,[0,2,4,2,0],4,'ฟังแล้วร้องให้ตรงโน้ต','เป็นพื้นฐานของการร้องไม่เพี้ยน','นึกเสียงในหัว 1 วินาที ฮัม “อืม” แล้วเปิดปากเป็น “อา”','เส้นฟ้าทับแถบม่วง คอไม่เกร็ง','ถ้าไถลหาโน้ต ให้ฟังซ้ำแล้วเริ่มเบา ๆ'],
-['คุมเสียงให้นิ่ง',3,[0,2],8,'ลากเสียงยาว 8 วินาที','ช่วยให้จบประโยคเพลงได้ไม่สั่นไม่ตก','หายใจให้ท้องและซี่โครงขยาย ปล่อยลมช้า ๆ','เส้นเรียบ ดังเท่ากันตลอด','ถ้าท้ายเสียงตก แปลว่าลมหมด ให้ปล่อยลมตอนต้นน้อยลง'],
-['เสียงสูง',3,[4,5,7],4,'ขึ้นสูงทีละนิดโดยไม่ตะโกน','ขยายช่วงเสียงที่ใช้ร้องเพลงได้','ร้อง “งี” หรือ “ยี” เบาลงกว่าเดิม ปล่อยกรามตก','เสียงบางและเบาลงได้ ไม่บีบคอ','ถ้าคอตึงหรือต้องเค้น ให้หยุดและข้าม'],
-['เสียงหลบ (ฟอลเซตโต)',2,[9,7,9],4,'ใช้เสียงบางเบาที่ต่างจากเสียงพูด (เสียงอก)','ร้องโน้ตสูงนุ่ม ๆ ได้โดยไม่ฝืน','ร้อง “ฮู” เหมือนนกฮูก หรือถอนหายใจจากสูงลงต่ำก่อน','เบา โปร่ง สั่นบริเวณอกน้อยลง','ถ้าลมรั่วมาก ให้ลดลมลง ไม่ใช่ดันแรงขึ้น ระบบวัดได้แค่ระดับเสียง แยกเสียงหลบจากเสียงอกไม่ได้'],
-['วัดหลังฝึก',2,[0,2,4],4,'ร้อง 3 โน้ตเดิมอีกครั้ง','ดูว่าเปลี่ยนไปจริงไหม','ทำแบบเดียวกับตอนแรก','สบาย ไม่เร่ง','อัดได้โน้ตละครั้งเดียว']];
-let S;const reset=()=>{S={i:-1,j:0,base:null,before:[],after:[],prev:{},saved:false,adj:0,clips:{b:[],a:[]}};target=null;hold=false};
-const avg=(a,k)=>Math.round(a.reduce((s,r)=>s+Math.abs(r[k]),0)/a.length);
-const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-function speak(t){const s=window.speechSynthesis;if(!s)return msg('เครื่องนี้อ่านออกเสียงไม่ได้ อ่านข้อความแทนได้');if(s.speaking){s.cancel();playing=0;return}
-const u=new SpeechSynthesisUtterance(t),v=s.getVoices().find(v=>/^th/i.test(v.lang));u.lang='th-TH';u.rate=.95;if(v)u.voice=v;else msg('ถ้าไม่ได้ยิน แปลว่าเครื่องนี้ไม่มีเสียงภาษาไทย');
-playing++;u.onend=u.onerror=()=>setTimeout(()=>playing=Math.max(0,playing-1),150);s.speak(u)}
-window.speechSynthesis?.getVoices();
-const SLOTS=[['sing','พูดเทียบกับร้องปกติ'],['chest','Chest voice (เสียงอก)'],['head','Head voice'],['falsetto','Falsetto (เสียงหลบ)'],['mixed','Mixed voice'],['high','เสียงสูง'],['transition','การเปลี่ยนผ่านระหว่างเสียง']];
-function idb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('avc',1);o.onupgradeneeded=()=>o.result.createObjectStore('c');o.onerror=no;o.onsuccess=()=>{const tx=o.result.transaction('c',mode),q=fn(tx.objectStore('c'));tx.oncomplete=()=>ok(q.result);tx.onerror=no}})}
-(async()=>{try{for(const[k]of SLOTS){const v=await idb('readonly',s=>s.get(k));if(v)clips[k]=v}}catch(e){}})();
-async function keep(k,url){clips[k]=url;try{await idb('readwrite',s=>s.put(url,k))}catch(e){msg('บันทึกลงเครื่องไม่ได้ เสียงจะหายเมื่อปิดหน้า')}}
-async function audio(url,rate){if(!url)return msg('ยังไม่มีเสียง');const a=new Audio(url);a.playbackRate=rate;a.preservesPitch=true;playing++;
-await new Promise(r=>{a.onended=a.onerror=r;a.play().catch(()=>{msg('เล่นเสียงนี้ไม่ได้');r()})});playing=Math.max(0,playing-1)}
-function examples(el,k){const name=SLOTS.find(s=>s[0]==k)[1];if(!clips[k]){const p=document.createElement('p');p.textContent=`ยังไม่มีเสียงคนจริงของ ${name} เพิ่มได้ที่แท็บ “เสียงครู”`;el.append(p);return}
-btns(el,[['ฟังเสียงคนจริง',()=>audio(clips[k],1)],['ฟังช้า',()=>audio(clips[k],.7)],['เทียบกับเสียงฉัน',async()=>{await audio(clips[k],1);await play()}]])}
-function voices(){const el=$('#voices');el.innerHTML='<h2>เสียงตัวอย่างจากคนจริง</h2><p>เว็บยังไม่มีเสียงคนติดมาด้วย นำเข้าไฟล์หรือให้ครูอัดตรงนี้ได้ เก็บเฉพาะในเครื่องนี้ ใช้เสียงที่คุณมีสิทธิ์ใช้</p>';
-for(const[k,n]of SLOTS){const h=document.createElement('h2');h.textContent=n;el.append(h);examples(el,k);
-const f=document.createElement('input');f.type='file';f.accept='audio/*';f.setAttribute('aria-label','นำเข้า '+n);f.onchange=async()=>{const x=f.files[0];if(!x)return;if(x.size>8e6)return msg('ไฟล์ใหญ่เกิน 8 MB');await keep(k,await dataURL(x));voices()};el.append(f);
-btns(el,[['อัดเสียงครู 8 วินาที',async()=>{if(!await openMic())return;await record(8);hold=false;if(lastClip){await keep(k,lastClip);lastClip=lastBuf=null;voices()}}]])}}
-function report(out,r){out.className='box';if(!r){out.textContent=advice(r);return}
-out.textContent='ระบบวัดจากเสียงจริง\n'+advice(r)+'\n\nต้องฟังเอง (ระบบประเมินไม่ได้) ติ๊กข้อที่ใช่';
-const boxes=['ออกเสียงสระชัดและคงรูป','มีเสียงลมปนเกินตั้งใจ','คอบีบหรือเกร็ง','เจ็บคอหรือเสียงแหบ'].map(t=>{const l=document.createElement('label'),c=document.createElement('input');l.style.display='block';c.type='checkbox';c.value=t;l.append(c,' '+t);out.append(l);
-c.onchange=()=>{r.ear=boxes.filter(b=>b.checked).map(b=>b.value);if(c.checked&&t.startsWith('เจ็บ'))msg('หยุดร้องและพักเสียง ถ้าแหบนานเกิน 2 สัปดาห์ควรพบแพทย์')};return c});
-const a=document.createElement('div');btns(out,[['ฟังเสียงฉันช้า',()=>audio(lastClip,.75)],['ถามครู AI เรื่องรอบนี้',()=>ask(JSON.stringify(r),a)]]);out.append(a)}
-function adapt(r,n){if(r.acc>=80&&r.wob<=25)return[Math.min(2,n+1),'ทำได้ดี รอบหน้าสูงขึ้นครึ่งเสียง'];if(r.acc<50||r.wob>45)return[Math.max(-3,n-1),'ยังไม่นิ่ง รอบหน้าลดลงครึ่งเสียง'];return[n,'รอบหน้าใช้ระดับเดิม']}
-async function findBase(){if(!await openMic())return;target=null;const v=(await record(4)).filter(x=>x!=null);hold=false;if(v.length<20){msg('ได้ยินเสียงไม่พอ ลองอีกครั้ง');return}store.base=Math.round(med(v));save();return store.base}
-function next(){const n=STEPS[S.i][2].length;if(++S.j>=n){S.i++;S.j=0;S.adj=0}hold=false;lesson()}
-function lesson(){const el=$('#lesson');
-if(S.i<0){el.innerHTML='<h2>หาโน้ตที่คุณร้องสบาย</h2><p>ร้อง “อา” ระดับเดียวกับเสียงพูด 4 วินาที เพื่อเลือกโน้ตให้พอดีกับคุณ ใช้ที่เงียบ และหยุดถ้าเจ็บคอ</p>';
-btns(el,[['เปิดไมค์แล้วอัดเสียง',async()=>{const b=await findBase();if(b==null)return;S.base=b;S.i=0;lesson()},'go']]);return}
-if(S.i>5)return summary(el);
-const[n,min,notes,sec,what,why,how,feel,fix]=STEPS[S.i],test=S.i==0?S.before:S.i==5?S.after:null,key=S.i+':'+S.j,goal=()=>S.base+notes[S.j]+(test?0:S.adj);target=goal();
-el.innerHTML=`<h2>ขั้น ${S.i+1}/6 ${n}</h2><p>ประมาณ ${min} นาที โน้ต ${S.j+1}/${notes.length} เป้าหมาย <b id="goal">${nn(target)}</b></p><dl><dt>ฝึกอะไรและเพื่ออะไร</dt><dd>${what} ${why}</dd><dt>วิธีทำ</dt><dd>${how}</dd><dt>ควรได้ยินและรู้สึก</dt><dd>${feel}</dd><dt>ข้อควรระวังและวิธีแก้</dt><dd>${fix}</dd></dl>`;
-const out=document.createElement('div');
-btns(el,[['ฟังครูอธิบาย',async()=>speak(`${n} ฝึก${what} เพราะ${why} วิธีทำ ${how} สิ่งที่ควรรู้สึก ${feel} ${fix}`)]]);
-examples(el,['sing','sing','sing','high','falsetto','sing'][S.i]);
-btns(el,[['โน้ตอ้างอิง (สังเคราะห์)',()=>tone(target=goal(),1.8)],['ร้องตาม',async()=>{if(test&&test[S.j])return msg('ขั้นทดสอบอัดได้โน้ตละครั้ง กด “ต่อไป”');if(!await openMic())return;const m=target=goal();$('#goal').textContent=nn(m);hold=false;msg('ฟังก่อน');await tone(m,1.6);await sleep(200);const r=stats(await record(sec),m);report(out,r);if(!r)return;
-if(test){test[S.j]=r;S.clips[S.i?'a':'b'][S.j]=lastClip}else{const[a,t]=adapt(r,S.adj);S.adj=a;out.prepend(t+(S.prev[key]!=null?` (ครั้งก่อน ${S.prev[key]}%)`:'')+'\n');S.prev[key]=r.acc}},'go']]);
-btns(el,[['ฟังเสียงตัวเอง',play],['ต่อไป',async()=>{if(test&&!test[S.j])return msg('ร้องโน้ตนี้ให้ระบบวัดก่อน');next()}],[test?'ออกจากบทเรียน':'ข้ามขั้นนี้',async()=>{if(test)reset();else{S.i++;S.j=0;S.adj=0;hold=false}lesson()}]]);
-el.append(out)}
-function summary(el){target=null;const b=S.before,a=S.after,d=avg(a,'acc')-avg(b,'acc');
-if(!S.saved){S.saved=true;store.sessions.push({d:new Date().toLocaleDateString('th-TH'),b:avg(b,'acc'),a:avg(a,'acc'),bw:avg(b,'wob'),aw:avg(a,'wob')});save()}
-const rows=[['ตรงเป้า %','acc'],['เพี้ยน (เซนต์)','off'],['แกว่ง (เซนต์)','wob'],['ท้ายเสียงเลื่อน','drift'],['ความดังแกว่ง dB','loud'],['เสียงขาด','gaps']].map(([t,k])=>`${t}: ${avg(b,k)} → ${avg(a,k)}`).join('\n');
-el.innerHTML=`<h2>${d>=5?'รอบนี้ร้องตรงขึ้น':d<=-5?'รอบนี้ความแม่นยำลดลง':'ความแม่นยำใกล้เคียงเดิม'}</h2><div class="box">${rows}</div><p>วัดจากโน้ตเดิม 3 ตัว เวลาอัดเท่ากัน เป็นผลเบื้องต้นของวันเดียว</p>`;
-b.forEach((r,j)=>{const p=document.createElement('p');p.textContent=`โน้ต ${nn(S.base+[0,2,4][j])}: ${r.acc}% → ${a[j].acc}%`;el.append(p);btns(el,[['ฟังก่อนฝึก',()=>audio(S.clips.b[j],1)],['ฟังหลังฝึก',()=>audio(S.clips.a[j],1)]])});
-const out=document.createElement('div');out.className='box';
-btns(el,[['ขอคำแนะนำจากครู AI',()=>ask('สรุปจุดแข็ง จุดที่ควรพัฒนา และแบบฝึกถัดไป\n'+JSON.stringify({before:b,after:a}),out),'go'],['เริ่มรอบใหม่',async()=>{reset();lesson()}]]);el.append(out)}
-const LV=[['ทำความเข้าใจ',[7],6,1,'Chest voice คือเสียงแบบตอนพูด รู้สึกสั่นที่อก Falsetto เส้นเสียงสั่นแค่ขอบและมักปิดไม่สนิท เสียงจึงโปร่งเบา Head voice อยู่ช่วงสูงเหมือนกัน แต่เส้นเสียงปิดได้ดีกว่า เสียงแน่นและก้องกว่า โน้ตเดียวกันร้องได้ทั้งสองแบบ จึงแยกจากระดับเสียงอย่างเดียวไม่ได้','ถอนหายใจ “ฮา” จากสูงลงต่ำเบา ๆ สังเกตจุดที่เนื้อเสียงเปลี่ยน'],
-['ค้นหาเสียงหลบ',[9],4,0,'เพื่อรู้จักความรู้สึกของเสียงหลบโดยไม่ต้องดัน','ร้อง “ฮู” เบา ๆ เหมือนนกฮูก ปากกลม คอผ่อน'],
-['คุมให้คงที่',[9],7,0,'ความนิ่งทำให้นำไปใช้ในเพลงได้','ลาก “ฮู” ด้วยลมช้าและเท่ากัน'],
-['ลดเสียงลมรั่ว',[9],6,0,'ลมรั่วมากทำให้หมดลมเร็ว','ร้อง “วี” ใช้ลมน้อยลงโดยไม่ดัน เทียบค่าความชัดกับครั้งก่อนของคุณ ค่านี้ขึ้นกับไมค์และเสียงรบกวนด้วย'],
-['จากเสียงอกเป็นเสียงหลบ',[4],6,1,'เพื่อสลับเสียงได้อย่างตั้งใจ','ร้อง “อา” ต่ำ แล้วพลิกเป็น “ฮู” สูง มีรอยต่อหนึ่งครั้งถือว่าปกติ'],
-['เชื่อมกับเสียงปกติ',[4],8,1,'เพื่อลดรอยต่อเวลาร้องข้ามช่วง','ร้อง “งู” ไถลจากสูงลงต่ำช้า ๆ ตั้งเป้าให้เสียงกระโดดน้อยลง'],
-['ใช้ในเพลง',[4,7,9,7],4,0,'เพื่อใช้เสียงหลบกับทำนอง','ร้อง “ฮู” ตามทำนองสั้นที่แต่งขึ้น ทีละโน้ต']];
-let L=0,K=0,adj=0;
-function academy(){const el=$('#academy');el.innerHTML='<h2>Falsetto Academy</h2><p>ร้องเบา ๆ เสมอ เจ็บคอหรือแหบให้หยุด</p>';
-btns(el,LV.map((v,i)=>[`${i+1}${store['lv'+i]?' ✓':''}`,async()=>{L=i;K=0;adj=0;hold=false;academy()},i==L?'go':'']));
-const[n,notes,sec,glide,why,how]=LV[L],goal=()=>store.base+notes[K%notes.length]+adj;target=!glide&&store.base!=null?goal():null;
-el.insertAdjacentHTML('beforeend',`<h2>ระดับ ${L+1}: ${n}</h2><p>${why}</p><p><b>แบบฝึก:</b> ${how}</p>`);
-if(store.base==null){btns(el,[['วัดโน้ตเสียงพูดก่อน (4 วินาที)',async()=>{if(await findBase()!=null)academy()},'go']]);return}
-btns(el,[['ฟังครูอธิบาย',async()=>speak(`${n} ${why} แบบฝึก ${how}`)]]);examples(el,L==4||L==5?'transition':'falsetto');if(L==0)examples(el,'head');
-const out=document.createElement('div'),lab=document.createElement('p');lab.textContent=glide?'ด่านนี้ฝึกไถลเสียง ไม่ให้คะแนนความตรง':'โน้ตเป้าหมาย '+nn(goal());el.append(lab);
-btns(el,[...(glide?[]:[['โน้ตอ้างอิง (สังเคราะห์)',()=>tone(target=goal(),1.8)]]),['อัดแบบฝึก',async()=>{if(!await openMic())return;const m=glide?null:goal();target=m;hold=false;if(m!=null){lab.textContent='โน้ตเป้าหมาย '+nn(m);await tone(m,1.6);await sleep(200)}
-const f=await record(sec);if(glide){const v=f.filter(x=>x!=null);out.className='box';if(v.length<15){out.textContent=advice(null);return}const x=features(f);out.textContent=`วัดได้: ต่ำสุด ${nn(Math.min(...v))} สูงสุด ${nn(Math.max(...v))} เสียงขาด ${x.gaps} ครั้ง เสียงกระโดด ${x.jumps} ครั้ง\nฟังย้อนหลังเพื่อดูว่าเนื้อเสียงเปลี่ยนตรงไหน`;return}
-const r=stats(f,m);report(out,r);if(!r)return;const[a,t]=adapt(r,adj);adj=a;K++;if(r.acc>=70&&r.wob<=35){store['lv'+L]=1;save()}out.prepend(t+'\n')},'go'],['ฟังเสียงตัวเอง',play]]);el.append(out)}
-function live(){const el=$('#live');el.innerHTML='<p>เลือกโน้ตเป้าหมาย หรือปล่อยอิสระเพื่อดูโน้ตที่ร้อง</p><select aria-label="โน้ตเป้าหมาย"><option value="">อิสระ</option></select>';
-const s=el.querySelector('select');for(let m=43;m<=79;m++)s.add(new Option(nn(m),m));s.onchange=()=>{target=s.value?+s.value:null;hold=false};
-btns(el,[['เปิดไมค์',async()=>{hold=false;await openMic()},'go'],['โน้ตอ้างอิง',async()=>{if(target!=null)await tone(target,2)}],['อัด 8 วินาที',async()=>{if(await openMic())await record(8)}],['เล่นเสียงที่อัด',play],['กราฟสด',async()=>{hold=false;trace=[]}]])}
-function progress(){const el=$('#progress'),s=store.sessions;
-el.innerHTML=`<h2>พัฒนาการ</h2><p>ฝึกครบ ${s.length} รอบ ใน ${new Set(s.map(x=>x.d)).size} วัน<br>ช่วงเสียงที่ตรวจพบ: ${store.lo==null?'ยังไม่มีข้อมูล':nn(store.lo)+' ถึง '+nn(store.hi)+' (เบื้องต้น)'}</p>`+(s.length?s.slice(-10).map(x=>`<p>${x.d}: ก่อน ${+x.b}% หลัง ${+x.a}%<span class="bar" style="display:block;width:${+x.b}%;opacity:.4"></span><span class="bar" style="display:block;width:${+x.a}%"></span></p>`).join(''):'<p>ทำบทเรียน 15 นาทีให้จบ ผลจะแสดงที่นี่</p>');
-let sure=false;btns(el,[['ลบข้อมูลทั้งหมด',async()=>{if(!sure){sure=true;return msg('กดอีกครั้งเพื่อยืนยันการลบ')}store={sessions:[],lo:null,hi:null};save();progress()}]])}
-function teacher(){const el=$('#teacher');el.innerHTML='<h2>ถามครู AI</h2><p>ครู AI อ่านค่าที่วัดได้และข้อที่คุณติ๊ก ยังฟังเสียงโดยตรงไม่ได้</p><textarea rows="3" placeholder="เช่น ทำไมร้องท่อนสูงแล้วเจ็บคอ"></textarea>';const out=document.createElement('div');out.className='box';
-btns(el,[['ส่งคำถาม',async()=>{const q=el.querySelector('textarea').value.trim();if(q)await ask('คำถาม: '+q+'\nประวัติล่าสุด: '+JSON.stringify(store.sessions.slice(-3)),out)},'go']]);el.append(out)}
-
-function show(t){if(busy)return;window.speechSynthesis?.cancel();playing=0;target=null;hold=false;trace=[];msg('');
-for(const b of document.querySelectorAll('nav button')){b.setAttribute('aria-selected',b.dataset.t===t);$('#'+b.dataset.t).hidden=b.dataset.t!==t}
-({lesson,academy,voices,live,progress,teacher})[t]();draw()}
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.t);
-reset();show('lesson');
+(()=>{
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,tableGroup,balls=[],cue,aimLine,animating=false,view=0;
+let angle=0,power=.55,spinX=0,spinY=0,elev=0,shots=0,pots=0;
+let lastShot=null,drill='straight',ballRadius=.115,tableW=2.9,tableL=5.8;
+let cueBall,objectBall,ballVel=new THREE.Vector3(),cueVel=new THREE.Vector3(),spinVel=0,rolling=false;
+const canvas=$('scene');
+function mat(color,rough=.4,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+function ballMat(color){return new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:.05,clearcoat:.85,clearcoatRoughness:.12});}
+function sphere(color,x,z,r=ballRadius){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),ballMat(color));m.position.set(x,r,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
+function addBox(w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function init(){
+ if(!window.THREE){$('loading').textContent='ไม่สามารถโหลด 3D engine ได้ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรช';return;}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x07130e);scene.fog=new THREE.Fog(0x07130e,8,17);
+ camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,4.3,7.5);camera.lookAt(0,0,0);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ scene.add(new THREE.HemisphereLight(0xd9eddb,0x14251c,2.0));
+ const key=new THREE.DirectionalLight(0xffe8c3,3.1);key.position.set(-3,7,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+ const fill=new THREE.PointLight(0x8bc7a0,1.2,12);fill.position.set(3,3,-2);scene.add(fill);
+ buildTable();resetBalls();buildCue();resize();$('loading').style.display='none';animate();
+}
+function buildTable(){
+ const wood=mat(0x583a24,.3),dark=mat(0x171d18,.7),cloth=new THREE.MeshStandardMaterial({color:0x087343,roughness:.92});
+ addBox(3.55,.34,6.45,0,-.27,0,wood);addBox(3.25,.12,6.15,0,-.06,0,mat(0x071b12));
+ addBox(3.02,.04,5.92,0,.015,0,cloth);
+ // rails and cushions
+ const railY=.16;
+ addBox(3.55,.28,.25,0,railY,-3.1,wood);addBox(3.55,.28,.25,0,railY,3.1,wood);
+ addBox(.25,.28,6.2,-1.65,railY,0,wood);addBox(.25,.28,6.2,1.65,railY,0,wood);
+ const cushion=mat(0x164e35,.55);
+ addBox(2.95,.12,.12,0,.12,-2.94,cushion);addBox(2.95,.12,.12,0,.12,2.94,cushion);
+ addBox(.12,.12,5.85,-1.47,.12,0,cushion);addBox(.12,.12,5.85,1.47,.12,0,cushion);
+ // pockets dark wells and brass rings
+ const pocketPositions=[[-1.48,-2.98],[1.48,-2.98],[-1.48,2.98],[1.48,2.98],[-1.48,0],[1.48,0]];
+ pocketPositions.forEach(([x,z])=>{let p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.06,32),mat(0x050806,.2));p.position.set(x,.045,z);scene.add(p);let ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.018,10,32),mat(0x9b7542,.3,.6));ring.rotation.x=Math.PI/2;ring.position.set(x,.065,z);scene.add(ring);});
+ // baulk and spots
+ const lineMat=new THREE.MeshBasicMaterial({color:0xb9d9bd,transparent:true,opacity:.65});
+ let line=new THREE.Mesh(new THREE.BoxGeometry(2.94,.003,.008),lineMat);line.position.set(0,.04,1.95);scene.add(line);
+ let d=new THREE.Mesh(new THREE.TorusGeometry(.58,.006,6,80),lineMat);d.rotation.x=Math.PI/2;d.position.set(0,.04,1.95);scene.add(d);
+ // floor
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),mat(0x0b1711,.9));floor.rotation.x=-Math.PI/2;floor.position.y=-.47;floor.receiveShadow=true;scene.add(floor);
+ // lamps
+ for(let z of [-1.8,0,1.8]){let l=new THREE.Mesh(new THREE.BoxGeometry(.65,.04,.18),mat(0xd9d0ad,.25,.15));l.position.set(0,3.8,z);scene.add(l);}
+}
+function clearBalls(){balls.forEach(b=>scene.remove(b));balls=[];}
+function resetBalls(){
+ clearBalls();cueBall=sphere(0xf2f0df,0,1.95);objectBall=sphere(0xc91d23,0,-.2);balls=[cueBall,objectBall];
+ // add a small yellow and blue training marker balls
+ let blue=sphere(0x2457b9,-.45,-1.3,.105),yellow=sphere(0xe5c53b,.45,-1.3,.105);balls.push(blue,yellow);
+ cueVel.set(0,0,0);ballVel.set(0,0,0);rolling=false;updateCue();$('turnPill').textContent='พร้อมแทง';
+}
+function buildCue(){const g=new THREE.Group();let shaft=new THREE.Mesh(new THREE.CylinderGeometry(.018,.027,2.5,16),mat(0xb58a55,.3));shaft.rotation.x=Math.PI/2;g.add(shaft);let tip=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.08,16),mat(0x253d54,.3));tip.rotation.x=Math.PI/2;tip.position.z=-1.26;g.add(tip);cue=g;scene.add(cue);updateCue();}
+function updateCue(){
+ if(!cue)return;let dir=new THREE.Vector3(Math.sin(angle),0,-Math.cos(angle));let p=cueBall.position.clone().addScaledVector(dir,-1.55);p.y=.2+Math.sin(elev*Math.PI/180)*.3;cue.position.copy(p);cue.rotation.set(-Math.PI/2+elev*Math.PI/180,0,angle);cue.visible=!animating;
+ updateAimLine();
+}
+function updateAimLine(){if(aimLine)scene.remove(aimLine);let dir=new THREE.Vector3(Math.sin(angle),0,-Math.cos(angle));let pts=[cueBall.position.clone().setY(.13),cueBall.position.clone().addScaledVector(dir,2.5).setY(.13)];aimLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xe7d69d,dashSize:.12,gapSize:.08,transparent:true,opacity:.65}));aimLine.computeLineDistances();scene.add(aimLine);}
+function resize(){if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function animate(){requestAnimationFrame(animate);if(rolling)physics();renderer.render(scene,camera);}
+function physics(){
+ const friction=.986,wall=.82,dt=.016;
+ [cueBall,objectBall].forEach((b,i)=>{
+  let v=i===0?cueVel:ballVel;b.position.x+=v.x*dt;b.position.z+=v.z*dt;
+  v.multiplyScalar(friction);
+  if(Math.abs(b.position.x)>1.34){b.position.x=Math.sign(b.position.x)*1.34;v.x*=-wall;playSound('rail');}
+  if(Math.abs(b.position.z)>2.82){b.position.z=Math.sign(b.position.z)*2.82;v.z*=-wall;playSound('rail');}
+  // pocket detection
+  const pockets=[[-1.48,-2.98],[1.48,-2.98],[-1.48,2.98],[1.48,2.98],[-1.48,0],[1.48,0]];
+  for(const [px,pz] of pockets){if(Math.hypot(b.position.x-px,b.position.z-pz)<.18){b.position.y-=.06;if(b.position.y<-.12){if(i===1){pots++;$('pots').textContent=pots;playSound('pocket');$('coach').textContent='ยอดเยี่ยม! ลูกเป้าหมายลงหลุมแล้ว ลองสังเกตตำแหน่งลูกขาวเพื่อฝึกวางตำแหน่งต่อ';}else{playSound('pocket');}b.position.set(0,-.3,0);v.set(0,0,0);} }}
+ });
+ const dx=objectBall.position.x-cueBall.position.x,dz=objectBall.position.z-cueBall.position.z,dist=Math.hypot(dx,dz);
+ if(dist<ballRadius*2 && dist>.001){
+  const nx=dx/dist,nz=dz/dist,rel=(cueVel.x-ballVel.x)*nx+(cueVel.z-ballVel.z)*nz;
+  if(rel>0){cueVel.x-=rel*nx*.96;cueVel.z-=rel*nz*.96;ballVel.x+=rel*nx*.96;ballVel.z+=rel*nz*.96;playSound('hit');}
+ }
+ // approximate spin transfer
+ if(Math.hypot(cueVel.x,cueVel.z)<.06 && Math.hypot(ballVel.x,ballVel.z)<.06){rolling=false;shots++;$('shots').textContent=shots;$('accuracy').textContent=Math.round(pots/Math.max(1,shots)*100)+'%';$('turnPill').textContent='ลูกหยุดแล้ว';cueBall.position.y=ballRadius;objectBall.position.y=ballRadius;updateCue();$('strike').disabled=false;if(lastShot)coachResult(); }
+ // keep spheres on cloth
+ [cueBall,objectBall].forEach(b=>{if(b.position.y>ballRadius)b.position.y+=(ballRadius-b.position.y)*.12;});
+}
+function coachResult(){const deg=Math.abs(angle*180/Math.PI);let msg=lastShot.pot?'ลงหลุมสำเร็จ!':'ยังไม่ลงหลุม';let tip=deg>8?'ลองปรับแนวเล็งให้ละเอียดขึ้น และดูแนวลูกเป้าหมายก่อนแทง':power>.78?'แรงค่อนข้างสูง ลองลดแรงเพื่อคุมตำแหน่งลูกขาว':power<.3?'แรงอาจเบาเกินไป เพิ่มแรงเล็กน้อย':'รักษาแนวเล็งให้คงที่ แล้วฝึกคุมแรงซ้ำอีกครั้ง';$('coach').textContent=msg+' • '+tip+'.';}
+function strike(){
+ if(rolling)return;const dir=new THREE.Vector3(Math.sin(angle),0,-Math.cos(angle));let speed=power*5.4;
+ // offset changes cue ball response and contact effectiveness
+ let side=spinX,top=spinY;
+ cueVel.set(dir.x*speed+(-dir.z)*side*.65,0,dir.z*speed+dir.x*side*.65);
+ cueVel.z+=top*speed*.25;
+ cueBall.position.y=ballRadius;rolling=true;animating=true;$('strike').disabled=true;$('turnPill').textContent='ลูกกำลังเคลื่อนที่';cue.visible=false;
+ lastShot={pot:false};playSound('cue');setTimeout(()=>{animating=false;},220);
+}
+function playSound(type){
+ try{const ctx=audioCtx||(audioCtx=new(window.AudioContext||window.webkitAudioContext)());let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);let now=ctx.currentTime;let f=type==='cue'?150:type==='hit'?280:type==='rail'?190:420;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(f*.45,now+.09);g.gain.setValueAtTime(type==='cue'?.12:.07,now);g.gain.exponentialRampToValueAtTime(.001,now+.12);o.start(now);o.stop(now+.13);}catch(e){}
+}
+let audioCtx;
+function setSpin(x,y){spinX=x;spinY=y;$('spinDot').style.left=(50+x*38)+'%';$('spinDot').style.top=(50-y*38)+'%';$('sideVal').textContent=Math.round(x*100)+'%';$('vertVal').textContent=Math.round(y*100)+'%';let t='Center ball';if(y>.18)t='Top spin';else if(y<-.18)t='Back spin';else if(x<-.18)t='Left side';else if(x>.18)t='Right side';$('spinText').textContent=t;$('spinExplain').textContent=t==='Center ball'?'แทงกลางลูกขาว: ลูกขาวจะเคลื่อนตามโมเมนตัม':t+' : ส่งผลต่อการเคลื่อนที่และตำแหน่งลูกขาวหลังชน';}
+function pointerSpin(e){const r=$('spinpad').getBoundingClientRect();let x=((e.clientX-r.left)/r.width-.5)*2,y=(.5-(e.clientY-r.top)/r.height)*2;let d=Math.hypot(x,y);if(d>1){x/=d;y/=d;}setSpin(x,y);}
+$('spinpad').addEventListener('pointerdown',e=>{ $('spinpad').setPointerCapture(e.pointerId);pointerSpin(e);});$('spinpad').addEventListener('pointermove',e=>{if(e.buttons)pointerSpin(e);});
+$('power').oninput=e=>{power=e.target.value/100;$('powerVal').textContent=e.target.value+'%';};
+$('angle').oninput=e=>{angle=e.target.value*Math.PI/180;$('angleVal').textContent=e.target.value+'°';updateCue();};
+$('elev').oninput=e=>{elev=+e.target.value;$('elevVal').textContent=elev+'°';updateCue();};
+$('left').onclick=()=>{$('angle').value=Math.max(-45,+$('angle').value-1);$('angle').dispatchEvent(new Event('input'));};
+$('right').onclick=()=>{$('angle').value=Math.min(45,+$('angle').value+1);$('angle').dispatchEvent(new Event('input'));};
+$('line').onclick=()=>{$('angle').value=0;$('angle').dispatchEvent(new Event('input'));};
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{let s=b.dataset.shot;setSpin(0,s==='follow'?.75:s==='draw'?-.75:0);if(s==='stun')setSpin(0,.05);});
+$('strike').onclick=strike;$('resetBtn').onclick=()=>{resetBalls();$('strike').disabled=false;};
+$('viewBtn').onclick=()=>{view=(view+1)%3;if(view===0){camera.position.set(0,4.3,7.5);camera.lookAt(0,0,0);}if(view===1){camera.position.set(0,2.0,5.9);camera.lookAt(0,0,-.5);}if(view===2){camera.position.set(0,8,0.1);camera.lookAt(0,0,0);}};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.modecontent').forEach(x=>x.classList.remove('active'));t.classList.add('active');$(t.dataset.tab).classList.add('active');});
+$('drillSelect').onchange=e=>{drill=e.target.value;const desc={straight:'ฝึกแทงลูกแดงลงหลุมมุมขวาล่าง เน้นแทงตรงและคุมแรง',angle:'ฝึกแทงบางโดยปรับมุมเล็งให้ลูกเป้าหมายเปลี่ยนทิศเข้าหลุม',position:'ฝึกคุมตำแหน่งลูกขาวหลังชน ด้วย top spin และ back spin',cushion:'ฝึกใช้ขอบโต๊ะเปลี่ยนทิศทางก่อนเข้าหาหลุม'};$('drillDesc').textContent=desc[drill];};
+$('loadDrill').onclick=()=>{resetBalls();if(drill==='angle')objectBall.position.set(.48,-.2,ballRadius);if(drill==='position')objectBall.position.set(.15,-.5,ballRadius);if(drill==='cushion')objectBall.position.set(1.05,-1.4,ballRadius);$('modePill').textContent=drill.toUpperCase()+' DRILL';$('goal').textContent={straight:'แทงลูกแดงลงหลุมให้ได้ โดยใช้แรงเท่าที่จำเป็น',angle:'เลือกมุมตัดที่เหมาะสมเพื่อพาลูกแดงลงหลุม',position:'ลงลูกแดงและพยายามให้ลูกขาวหยุดใกล้ตำแหน่งเป้าหมาย',cushion:'ฝึกคำนวณมุมสะท้อนจากขอบโต๊ะ'}[drill];document.querySelector('[data-tab="aim"]').click();};
+let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,a:angle};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!down||rolling)return;let dx=e.clientX-down.x;let delta=dx/canvas.clientWidth*1.2;angle=Math.max(-.78,Math.min(.78,down.a+delta));$('angle').value=Math.round(angle*180/Math.PI);$('angleVal').textContent=$('angle').value+'°';updateCue();});
+canvas.addEventListener('pointerup',()=>down=null);
+window.addEventListener('resize',resize);
+init();
+})();
 </script>
 </body>
 </html>
