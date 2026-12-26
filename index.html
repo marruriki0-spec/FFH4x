@@ -180,13 +180,21 @@ function drawCue(t,gap){cue.position.set(t.tx+t.ux*gap,t.ty+t.uy*gap,t.tz+t.uz*g
 function shoot(a,p,s,v,mine){aim=a;aimTo=null;swing={t:0,a,p,s,v,mine,st:stance(a,s,v)};state='swing'}
 // กล้อง
 $('bg').onclick=async()=>{const v=$('cam');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display='none'}else try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.style.display='block'}catch(e){alert('เปิดกล้องไม่ได้')}};
-$('ar').onclick=async()=>{try{if(ren.xr.isPresenting)return ren.xr.getSession().end();const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local-floor'],optionalFeatures:['dom-overlay'],domOverlay:{root:$('hud')}});ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);placeNeeded=true;s.onend=()=>{table.position.set(0,0,0);table.rotation.y=0}}catch(e){alert('เครื่องนี้ใช้ AR ไม่ได้ (ต้องเป็น Android Chrome ที่รองรับ ARCore)')}};
+// เปิด AR ไม่ได้: พาไป Chrome หรือใช้กล้องพื้นหลังแทน
+async function noAR(){const u=navigator.userAgent;
+if(/Android/.test(u)&&(/Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/.test(u)||!navigator.xr)){
+if(confirm('เบราว์เซอร์นี้เปิด AR ไม่ได้ เปิดใน Chrome ไหม?'+(me===0?' (ห้องนี้จะปิด ต้องสร้างห้องใหม่)':''))){
+location.href='intent://'+location.host+location.pathname+(me===1?'?room='+room+'&u='+uid:'')+'#Intent;scheme=https;package=com.android.chrome;end';
+setTimeout(()=>toast('ถ้าไม่เด้ง กด ⋮ แล้วเลือกเปิดใน Chrome'),1500)}return}
+if(!$('cam').srcObject)await $('bg').onclick();if($('cam').srcObject)toast('เครื่องนี้ไม่มี AR ใช้โหมดกล้องแทน')}
+$('ar').onclick=async()=>{try{if(ren.xr.isPresenting)return ren.xr.getSession().end();const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local-floor'],optionalFeatures:['dom-overlay'],domOverlay:{root:$('hud')}});ren.xr.setReferenceSpaceType('local-floor');await ren.xr.setSession(s);placeNeeded=true;s.onend=()=>{table.position.set(0,0,0);table.rotation.y=0}}catch(e){noAR()}};
 $('more').onclick=()=>$('tp').classList.toggle('open');$('size').onclick=()=>table.scale.setScalar(table.scale.x==1?.5:1);
 $('new').onclick=()=>{if(confirm('เริ่มเกมใหม่?')){reset();send(pack())}};
 // เล่นกับเพื่อนด้วยรหัสห้อง 4 หลัก
 const PRE='pool8th-';let busy=false,retry,tries=0,guest='',typed='',was=false;
 let uid=Math.random().toString(36).slice(2);try{uid=localStorage.poolUid||(localStorage.poolUid=uid)}catch(e){}
-const say=t=>$('st').textContent=t,clearHash=()=>history.replaceState(null,'',location.pathname+location.search);
+uid=new URLSearchParams(location.search).get('u')||uid;
+const say=t=>$('st').textContent=t,clearHash=()=>history.replaceState(null,'',location.pathname);
 function panel(on){$('net').style.display=on?'block':'none';$('home').hidden=me!=null&&(me==0||joined);$('made').hidden=!(me==0&&!joined&&$('code').textContent);$('close').textContent=me!=null&&!live()?'ออกจากห้อง':'ปิด'}
 const show=()=>$('typed').textContent=(typed+'––––').slice(0,4);
 $('online').onclick=()=>panel(true);
@@ -230,7 +238,7 @@ for(const k of'123456789 0⌫'){const b=document.createElement(k==' '?'span':'bu
 if(k!=' ')b.onclick=()=>{typed=k=='⌫'?typed.slice(0,-1):(typed+k).slice(0,4);show();if(k!='⌫'&&typed.length==4)join(typed)}}
 $('host').onclick=host;
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!pc||pc.destroyed)return;if(pc.disconnected)pc.reconnect();else if(me==1&&!(dc&&dc.open)){tries=0;connect()}});
-function auto(){const m=location.hash.match(/room=(\d{4})/);if(m){typed=m[1];show();join(m[1])}}
+function auto(){const m=(location.search+location.hash).match(/room=(\d{4})/);if(m){typed=m[1];show();join(m[1])}}
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}onresize=()=>ren.xr.isPresenting||size();size();
 let slow=0,count=0,prev=0,sent=0,view,rest=0;const eye=V(-2.3,1.9,0),look=V(0,0,0);const q=new T.Quaternion();
 function frame(now){const dt=min((now-prev)/1000,.05);prev=now;const c=balls[0],xr=ren.xr.isPresenting;
