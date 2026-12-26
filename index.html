@@ -13,18 +13,19 @@ button{background:#17211be6;border:1px solid #c6a15b88;border-radius:9px;padding
 #pad{left:14px;background:radial-gradient(circle,#0000 54%,#c33a 55.5%,#0000 57%),linear-gradient(90deg,#0000 49.4%,#0005 50%,#0000 50.6%),linear-gradient(#0000 49.4%,#0005 50%,#0000 50.6%),radial-gradient(circle at 35% 30%,#fff,#ddd5bb 65%,#877f66)}#pad.big{width:270px;height:270px;left:calc(50% - 135px);bottom:170px}#tip{position:absolute;left:10px;bottom:calc(128px + env(safe-area-inset-bottom,0px))}#dot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#16b}
 #go{right:14px;background:radial-gradient(circle at 35% 30%,#f3dca0,#a47c34);box-shadow:0 6px 18px #000a;color:#111;font-weight:700}
 #net{position:fixed;inset:0;display:none;overflow:auto;background:#0c0f0df7;text-align:center;padding:40px 16px}
-#net>*{margin:6px auto;display:block}#qr img{width:min(90vw,360px);height:auto;background:#fff;padding:14px}
-textarea{width:100%;height:56px;background:#222}#scan{width:100%;max-width:320px}
+#net>*,#made>*{margin:10px auto;display:block}#host,#join,#share{width:min(100%,300px);padding:14px;font-size:17px}#code{font:700 56px system-ui;letter-spacing:.15em;color:#f3dca0}
+#in{width:min(100%,300px);padding:12px;font-size:24px;text-align:center;background:#222;border:1px solid #c6a15b88;border-radius:9px;user-select:text;-webkit-user-select:text}#qr img{width:220px;height:220px;background:#fff;padding:12px;margin:auto}[hidden]{display:none!important}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video><canvas id="c"></canvas>
 <div id="hud"><div id="tp"><div id="info"></div>
 <button id="more">☰</button><button id="online">เล่นกับเพื่อน</button><button class="x" id="ar">AR เดินรอบโต๊ะ</button><button class="x" id="bg">กล้องพื้นหลัง</button><button id="top">มุมบน</button><button class="x" id="aid">เส้นช่วย: เปิด</button><button class="x" id="size">ย่อ/ขยายโต๊ะ</button><button class="x" id="new">เกมใหม่</button></div>
 <button id="tip">กลางลูก</button><div id="pad"><div id="dot"></div></div><button id="go">ลากออก<br>แล้วปล่อย</button></div>
-<div id="net"><button id="close">ปิด</button><button id="host">1. สร้างห้อง (เครื่องแรก)</button><button id="read">สแกน QR ของเพื่อน</button><div id="qr"></div><video id="scan" playsinline muted></video>
-ถ้าสแกนไม่ได้ ให้คัดลอกรหัสส่งหากัน<textarea id="mine" readonly placeholder="รหัสของเรา"></textarea><textarea id="other" placeholder="วางรหัสของเพื่อน"></textarea><button id="use">ใช้รหัสนี้</button></div>
+<div id="net"><button id="close">ปิด</button><div id="st"></div><button id="host">สร้างห้อง</button>
+<div id="made" hidden><div>รหัสห้อง</div><b id="code"></b><button id="share">ส่งลิงก์ชวนเพื่อน</button><div id="qr"></div></div>
+<div>หรือเข้าห้องของเพื่อน</div><input id="in" inputmode="numeric" maxlength="4" placeholder="รหัส 4 หลัก"><button id="join">เข้าห้อง</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),T=THREE,{hypot,sign,abs,min,max,cos,sin,atan2,PI}=Math,clamp=(v,a,b)=>max(a,min(b,v));
 const R=.028575,X=1.27,Z=.635,P=[[-X,-Z],[0,-Z],[X,-Z],[-X,Z],[0,Z],[X,Z]],V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -59,7 +60,7 @@ function skin(n){const c=document.createElement('canvas');c.width=512;c.height=2
 for(const x of[64,192]){g.fillStyle=n?'#fff':'#c22';g.beginPath();g.arc(x,64,n?22:7,0,7);g.fill();if(n){g.fillStyle='#000';g.font='bold 28px sans-serif';g.textAlign='center';g.fillText(n,x,74)}}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return new T.MeshPhysicalMaterial({map:t,roughness:.16,clearcoat:1,clearcoatRoughness:.03})}
 const balls=[...Array(16)].map((_,n)=>({n,m:mesh(geo,skin(n),0,R,0)}));balls.forEach(b=>b.m.castShadow=true);
 const st=tex(64,64,g=>{const r=g.createRadialGradient(32,32,3,32,32,32);r.addColorStop(0,'#000b');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(0,0,64,64)}),sm=new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false}),pl=new T.PlaneGeometry(R*3,R*3);pl.rotateX(-PI/2);balls.forEach(b=>b.blob=mesh(pl,sm,0,.001,0));
-let G,state,shot,pend,me=null,aim=0,power=0,side=0,vert=0,aid=1,topView=0,head=.55,placeNeeded=false,dc,pc,note='';
+let G,state,shot,pend,me=null,aim=0,power=0,side=0,vert=0,aid=1,topView=0,head=.55,placeNeeded=false,dc,pc,note='',link='';
 const put=(b,x,z,on=true)=>{Object.assign(b,{x,z,on,vx:0,vz:0,wx:0,wy:0,wz:0});if(on)b.drop=null;if(!b.drop){b.m.visible=on;b.m.position.set(x,R,z)}};
 function reset(){G={turn:0,grp:[0,0],brk:true,hand:false,win:null};put(balls[0],-X/2,0);let k=0;const o=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];
 for(let r=0;r<5;r++)for(let j=0;j<=r;j++)put(balls[o[k++]],X/2+r*R*1.74,(j-r/2)*R*2.004);state='idle';aim=0;pend=null;note='';ui()}
@@ -83,9 +84,9 @@ if(!foul&&own.length){if(G.brk)keep=true;else if(!g){G.grp[p]=group(own[0]);G.gr
 if(pot.includes(0))put(balls[0],-X/2,0);G.brk=false;G.hand=foul;if(foul||!keep)G.turn=o;note=foul?'ฟาวล์! วางลูกขาวได้':''}
 const mine=()=>me==null||me==G.turn,can=()=>state=='idle'&&G.win==null&&mine();
 function ui(){const g=G.grp[G.turn],who=i=>me==null?'ผู้เล่น '+(i+1):i==me?'คุณ':'เพื่อน';
-$('info').textContent=G.win!=null?'🏆 '+who(G.win)+' ชนะ':'ตา: '+who(G.turn)+' · '+(g?(left(g)?['ลูกเต็ม 1-7','ลูกลาย 9-15'][g-1]:'ยิงลูก 8'):'ยังไม่แบ่งลูก')+(note?' · '+note:'');
+$('info').textContent=G.win!=null?'🏆 '+who(G.win)+' ชนะ':'ตา: '+who(G.turn)+' · '+(g?(left(g)?['ลูกเต็ม 1-7','ลูกลาย 9-15'][g-1]:'ยิงลูก 8'):'ยังไม่แบ่งลูก')+(note?' · '+note:'')+(link?' · '+link:'');
 $('go').innerHTML=G.hand&&mine()?'วาง<br>ลูกขาว':'ลากออก<br>แล้วปล่อย'}
-const send=o=>dc&&dc.readyState=='open'&&dc.send(JSON.stringify(o));
+const send=o=>dc&&dc.open&&dc.send(JSON.stringify(o));
 const pack=()=>({t:'st',G,note,b:balls.map(b=>[b.x,b.z,b.on])});
 function apply(s){G=s.G;note=s.note;s.b.forEach((q,i)=>put(balls[i],...q));state='idle';pend=null;ui()}
 function recv(m){if(m.t=='aim'){aim=m.a;power=m.p}else if(m.t=='shot'){if(pend)apply(pend);power=0;put(balls[0],...m.c);G.hand=false;shoot(m.a,m.p,m.s,m.v,false)}else if(state=='run'||state=='swing')pend=m;else apply(m)}
@@ -130,18 +131,43 @@ $('ar').onclick=async()=>{try{if(ren.xr.isPresenting)return ren.xr.getSession().
 $('more').onclick=()=>$('tp').classList.toggle('open');$('size').onclick=()=>table.scale.setScalar(table.scale.x==1?.5:1);$('top').onclick=()=>topView^=1;
 $('aid').onclick=()=>{aid^=1;$('aid').textContent='เส้นช่วย: '+(aid?'เปิด':'ปิด')};
 $('new').onclick=()=>{if(confirm('เริ่มเกมใหม่?')){reset();send(pack())}};
-// ต่อสองเครื่อง
-let scanning;const stopScan=()=>{clearInterval(scanning);const v=$('scan');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null};
-const close=()=>{stopScan();$('net').style.display='none'};$('close').onclick=close;$('online').onclick=()=>$('net').style.display='block';
-function peer(){pc&&pc.close();pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})}
-function wire(c){dc=c;c.onopen=()=>{close();if(me==0){reset();send(pack())}else ui()};c.onmessage=e=>recv(JSON.parse(e.data));c.onclose=()=>{note='การเชื่อมต่อหลุด';ui()}}
-async function show(){await new Promise(r=>{if(pc.iceGatheringState=='complete')r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,3000)});
-const s=JSON.stringify(pc.localDescription),q=qrcode(0,'L');q.addData(s);q.make();$('qr').innerHTML=q.createImgTag(4,0);$('mine').value=s}
-async function code(s){try{const d=JSON.parse(s);stopScan();if(d.type=='offer'){me=1;peer();pc.ondatachannel=e=>wire(e.channel);await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());await show()}else await pc.setRemoteDescription(d)}catch(e){alert('รหัสไม่ถูกต้อง ลองใหม่')}}
-$('host').onclick=async()=>{me=0;peer();wire(pc.createDataChannel('g'));await pc.setLocalDescription(await pc.createOffer());await show()};
-$('use').onclick=()=>code($('other').value.trim());
-$('read').onclick=async()=>{stopScan();const v=$('scan'),c=document.createElement('canvas');try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:1280}});await v.play()}catch(e){return alert('เปิดกล้องไม่ได้')}$('qr').innerHTML='';
-scanning=setInterval(()=>{if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');g.drawImage(v,0,0);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r)code(r.data)},250)};
+// เล่นกับเพื่อนด้วยรหัสห้อง 4 หลัก
+const PRE='pool8th-';let room='',started=false,busy=false,retry,tries=0,guest='';
+let uid=Math.random().toString(36).slice(2);try{uid=localStorage.poolUid||(localStorage.poolUid=uid)}catch(e){}
+const say=t=>{link=t;$('st').textContent=t;ui()},panel=on=>$('net').style.display=on?'block':'none';
+$('close').onclick=()=>panel(false);$('online').onclick=()=>panel(true);
+function leave(){clearTimeout(retry);busy=false;const p=pc;pc=dc=null;p&&p.destroy()}
+// ถ้าอีกเครื่องหลุดกลางช็อต เครื่องนี้ตัดสินผลแทน เกมจะได้ไม่ค้าง
+function orphan(){if(pend){apply(pend);return}if(state=='wait'){judge();state='idle'}else if(state=='swing')swing.mine=true;else if(state=='run')shot.mine=true}
+const ready=()=>{busy=false;tries=0;clearTimeout(retry);say('');panel(false)};
+function wire(c){dc=c;
+c.on('data',d=>{if(c!=dc)return;if(d=='full'){leave();say('ห้อง '+room+' เต็มแล้ว');panel(true)}else recv(JSON.parse(d))});
+c.on('close',()=>{if(c!=dc)return;dc=null;orphan();if(me){say('หลุด กำลังต่อใหม่…');again()}else say('เพื่อนหลุด รอกลับเข้าห้อง '+room)})}
+function make(id,onopen){leave();if(!window.Peer){say('โหลดระบบออนไลน์ไม่ได้ ตรวจเน็ตแล้วรีเฟรช');return}
+const p=pc=id?new Peer(id):new Peer();
+p.on('open',()=>p==pc&&onopen());
+p.on('disconnected',()=>setTimeout(()=>p==pc&&!p.destroyed&&p.disconnected&&p.reconnect(),1500));
+p.on('error',e=>{if(p!=pc||dc&&dc.open)return;if(e.type=='unavailable-id'&&!started)return host();
+if(me){say(e.type=='peer-unavailable'?'กำลังหาห้อง '+room+'…':'เน็ตมีปัญหา กำลังลองใหม่…');again()}else say('ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจเน็ตแล้วกดสร้างห้องใหม่')});
+return p}
+function host(){me=0;started=false;guest='';room=''+Math.floor(1000+Math.random()*9000);$('made').hidden=true;say('กำลังสร้างห้อง…');
+const p=make(PRE+room,()=>{if(dc&&dc.open)return;say('รอเพื่อนเข้าห้อง '+room);invite()});
+p&&p.on('connection',c=>c.on('open',()=>{if(dc&&dc.open&&c.metadata!=guest){c.send('full');setTimeout(()=>c.close(),800);return}
+const old=dc;if(started)orphan();guest=c.metadata;wire(c);old&&old.close();
+if(!started){started=true;reset()}send(pack());ready()}))}
+function invite(){$('made').hidden=false;$('code').textContent=room;
+const web=location.protocol.startsWith('http'),url=location.origin+location.pathname+'?openExternalBrowser=1#room='+room;
+$('share').hidden=$('qr').hidden=!web;if(!web)return;
+if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(5,0)}
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'มาเล่นพูลกัน',url});else{await navigator.clipboard.writeText(url);$('share').textContent='คัดลอกลิงก์แล้ว'}}catch(e){if(e.name!='AbortError')prompt('คัดลอกลิงก์นี้',url)}}}
+function join(v){v=v.replace(/\D/g,'');if(v.length!=4)return say('ใส่รหัสห้อง 4 หลัก');me=1;room=v;tries=0;$('made').hidden=true;say('กำลังเข้าห้อง '+room+'…');make(null,connect)}
+function connect(){if(busy||!pc||dc&&dc.open)return;busy=true;const c=pc.connect(PRE+room,{reliable:true,metadata:uid});wire(c);c.on('open',()=>c==dc&&ready());
+clearTimeout(retry);retry=setTimeout(()=>{if(c==dc&&!c.open){dc=null;c.close();again()}},10000)}
+function again(){clearTimeout(retry);busy=false;if(++tries>20){say('เข้าห้อง '+room+' ไม่ได้ เช็กรหัส ให้เพื่อนเปิดเกมค้างไว้ แล้วกดเข้าห้องใหม่');panel(true);return}
+retry=setTimeout(()=>{if(!pc||pc.destroyed)make(null,connect);else if(pc.disconnected)pc.reconnect();else connect()},3000)}
+$('host').onclick=host;$('join').onclick=()=>join($('in').value);$('in').onkeydown=e=>e.key=='Enter'&&join($('in').value);
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!pc||pc.destroyed)return;if(pc.disconnected)pc.reconnect();else if(me==1&&!(dc&&dc.open)){tries=0;connect()}});
+function auto(){const m=location.hash.match(/room=(\d{4})/);if(m){panel(true);join(m[1])}}
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}onresize=()=>ren.xr.isPresenting||size();size();
 let slow=0,count=0,prev=0,sent=0,view,rest=0;const eye=V(-2.3,1.9,0),look=V(0,0,0);const q=new T.Quaternion();
 function frame(now){const dt=min((now-prev)/1000,.05);prev=now;const c=balls[0],xr=ren.xr.isPresenting;
@@ -166,5 +192,5 @@ if(hypot(p.x-d.px,p.z-d.pz)<.04){d.vy-=6*dt;p.y+=d.vy*dt;if(p.y<-.09){p.y=-.09;i
 if(d.t>1.2){b.drop=null;b.m.visible=false}}
 if(dc&&can()&&now-sent>150){sent=now;send({t:'aim',a:aim,p:power})}
 if(!xr){slow+=dt;if(++count==90){if(slow>2){ren.setPixelRatio(max(1,ren.getPixelRatio()-.35));size()}slow=count=0}}guides();ren.render(scene,cam)}
-reset();ren.setAnimationLoop(frame);
+reset();ren.setAnimationLoop(frame);onhashchange=auto;auto();
 </script></body></html>
