@@ -66,10 +66,10 @@ nav{flex-wrap:wrap;gap:6px}nav button{white-space:nowrap;padding:8px 9px}
 <div id="stage"><div id="inner"><div id="ruler"></div><div id="tracks"></div>
 <label style="position:sticky;left:10px;width:max-content"><button onclick="document.getElementById('file').click()"><svg class="px" viewBox="0 0 6 6" fill="currentColor" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1z"/></svg>ใส่บีต / ดนตรี</button></label><input type="file" id="file" accept="audio/*" hidden><div id="head"></div></div></div>
 <div class="panel" id="pMix"><b id="mixName">ยังไม่ได้เลือกแทร็ก</b><div id="mix"></div></div>
-<div class="panel" id="pTune"><b>AutoTune</b> <select id="key"></select> <select id="scale"><option value="0,2,4,5,7,9,11">Major</option><option value="0,2,3,5,7,8,10">Natural Minor</option><option value="0,2,3,5,7,8,11">Harmonic Minor</option><option value="0,2,3,5,7,9,11">Melodic Minor</option><option value="0,2,4,7,9">Major Pentatonic</option><option value="0,3,5,7,10">Minor Pentatonic</option><option value="0,3,5,6,7,10">Blues</option><option value="0,2,3,5,7,9,10">Dorian</option><option value="0,1,3,5,7,8,10">Phrygian</option><option value="0,2,4,6,7,9,11">Lydian</option><option value="0,2,4,5,7,9,10">Mixolydian</option><option value="0,1,3,5,6,8,10">Locrian</option><option value="0,1,4,5,7,8,10">Phrygian Dominant</option><option value="0,1,5,7,8">Japanese (In)</option><option value="0,1,2,3,4,5,6,7,8,9,10,11">Chromatic</option></select> <button id="findKey">หาคีย์ให้</button><canvas id="graph" width="600" height="220"></canvas><div class="pre"><button data-v="65,120">ธรรมชาติ</button><button data-v="90,35">ป๊อป</button><button data-v="100,0">หุ่นยนต์</button><button data-v="40,200">เบาๆ</button><button data-v="100,15">แร็ป / Trap</button></div><div class="knobs"><input type="range" id="str" data-l="ความแรง" data-u="%" min="0" max="100" value="90"><input type="range" id="spd" data-l="ความเร็วดึง" data-u=" ms" min="0" max="300" value="35"><input type="range" id="tr" data-l="เลื่อนคีย์" data-u="" min="-12" max="12" value="0"></div><button id="tune">ใส่ออโตจูน</button> <button id="untune">เสียงเดิม</button> <button id="atLive">ออโตจูนสด: ปิด</button></div>
+<div class="panel" id="pTune"><b>AutoTune</b> <select id="key"></select> <select id="scale"><option value="0,2,4,5,7,9,11">Major</option><option value="0,2,3,5,7,8,10">Natural Minor</option><option value="0,2,3,5,7,8,11">Harmonic Minor</option><option value="0,2,3,5,7,9,11">Melodic Minor</option><option value="0,2,4,7,9">Major Pentatonic</option><option value="0,3,5,7,10">Minor Pentatonic</option><option value="0,3,5,6,7,10">Blues</option><option value="0,2,3,5,7,9,10">Dorian</option><option value="0,1,3,5,7,8,10">Phrygian</option><option value="0,2,4,6,7,9,11">Lydian</option><option value="0,2,4,5,7,9,10">Mixolydian</option><option value="0,1,3,5,6,8,10">Locrian</option><option value="0,1,4,5,7,8,10">Phrygian Dominant</option><option value="0,1,5,7,8">Japanese (In)</option><option value="0,1,2,3,4,5,6,7,8,9,10,11">Chromatic</option></select> <button id="findKey">หาคีย์ให้</button><canvas id="graph" width="600" height="220"></canvas><div class="pre"><button data-v="65,120">ธรรมชาติ</button><button data-v="90,35">ป๊อป</button><button data-v="100,0">หุ่นยนต์</button><button data-v="40,200">เบาๆ</button><button data-v="100,15">แร็ป / Trap</button></div><div class="knobs"><input type="range" id="str" data-l="ความแรง" data-u="%" min="0" max="100" value="100"><input type="range" id="spd" data-l="ความเร็วดึง" data-u=" ms" min="0" max="300" value="10"><input type="range" id="tr" data-l="เลื่อนคีย์" data-u="" min="-12" max="12" value="0"></div><button id="atLive" class="wide">ออโตจูน: ปิด</button></div>
 <div class="panel" id="pPunch">เข้า <input type="number" id="pin" value="0" min="0" step=".1"> ออก <input type="number" id="pout" value="5" min="0" step=".1"> วิ<br><br><button id="punch">อัดแก้แทร็กที่เลือก</button></div>
 <div class="panel" id="pSet"><div class="knobs"><input type="range" id="mg" data-l="เสียงตัวเอง" data-u="" min="0" max="2" step=".05" value="1"><input type="range" id="lat" data-l="ชดเชยดีเลย์" data-u=" ms" min="0" max="600" step="5" value="200"></div></div>
-<div class="panel show" id="pFx"><div id="vChain"><button id="fxClose"><svg class="px" viewBox="0 0 7 5" fill="currentColor" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>กลับ</button> <button id="live" ><svg class="px" viewBox="0 0 7 6" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1z"/></svg>ฟังเสียงสด (ใส่หูฟัง)</button><br><div class="io"><label>ไมค์ <select id="inDev"><option value="">ค่าเริ่มต้น</option></select></label><label>เสียงออก <select id="outDev"><option value="">ตามที่มือถือเลือก</option></select></label><small id="ioNote"></small></div><b id="fxName"></b><p><button data-x="clear">เสียงใส</button> <button data-x="warm">อุ่นนุ่ม</button> <button data-x="space">คอนเสิร์ต</button> <button id="atPre">ออโตจูน</button> <button data-x="off">ล้าง</button></p><div id="rack"></div><button id="addFx" class="wide"><svg class="px" viewBox="0 0 6 6" fill="currentColor" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1z"/></svg>เพิ่มปลั๊กอิน</button></div>
+<div class="panel show" id="pFx"><div id="vChain"><button id="fxClose"><svg class="px" viewBox="0 0 7 5" fill="currentColor" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1z"/></svg>กลับ</button> <button id="live" ><svg class="px" viewBox="0 0 7 6" fill="currentColor" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1z"/></svg>ฟังเสียงสด (ใส่หูฟัง)</button><br><div class="io"><label>ไมค์ <select id="inDev"><option value="">ค่าเริ่มต้น</option></select></label><label>เสียงออก <select id="outDev"><option value="">ตามที่มือถือเลือก</option></select></label><button id="media" class="wide">บลูทูธไม่ออก? ลองโหมดสื่อ: ปิด</button><small id="ioNote"></small></div><b id="fxName"></b><p><button data-x="clear">เสียงใส</button> <button data-x="warm">อุ่นนุ่ม</button> <button data-x="space">คอนเสิร์ต</button> <button id="atPre">ออโตจูน: ปิด</button> <button data-x="off">ล้าง</button></p><div id="rack"></div><button id="addFx" class="wide"><svg class="px" viewBox="0 0 6 6" fill="currentColor" shape-rendering="crispEdges"><path d="M2 0h1v1h-1zM3 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1z"/></svg>เพิ่มปลั๊กอิน</button></div>
 <div id="vList" hidden><button class="back">กลับ</button><div id="list" class="pre"></div></div>
 <div id="vPlug" hidden><button class="back">กลับ</button> <button id="byp">Bypass</button> <button id="del">ถอดออก</button><div class="win"><h3 id="pName"></h3><div id="eqWin"><canvas id="eq" width="600" height="340"></canvas><div id="bands"></div><div id="bk" class="knobs"></div></div><div id="pk" class="knobs"></div></div></div>
 <p><button id="fxPlay" class="wide">ฟัง / หยุด</button></p></div>
@@ -86,11 +86,17 @@ async function openMic(){if(stream)return true;ctx();
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('inDev').value?{exact:$('inDev').value}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
  catch(e){say('เปิดไมค์ไม่ได้ ให้เปิดลิงก์นี้ใน Chrome หรือ Safari (ไม่ใช่ในแอป Claude) แล้วกดอนุญาตไมค์');return false}
  src=ac.createMediaStreamSource(stream);monG=ac.createGain();monG.gain.value=0;monG.connect(ac.destination);
-  liveIn=ac.createGain();lpNode=ac.createScriptProcessor(1024,1,1);lpNode.onaudioprocess=e=>liveProc(e.inputBuffer.getChannelData(0),e.outputBuffer.getChannelData(0),ac.sampleRate);src.connect(lpNode);lpNode.connect(liveIn);buildLive();listDevices();
+  liveIn=ac.createGain();lpNode=ac.createScriptProcessor(512,1,1);lpNode.onaudioprocess=e=>liveProc(e.inputBuffer.getChannelData(0),e.outputBuffer.getChannelData(0),ac.sampleRate);src.connect(lpNode);lpNode.connect(liveIn);buildLive();listDevices();
  proc=ac.createScriptProcessor(2048,1,1);src.connect(proc);proc.connect(ac.destination);
  proc.onaudioprocess=e=>{if(job)job.chunks.push(e.inputBuffer.getChannelData(0).slice())};
  $('mic').classList.add('on');say('ไมค์พร้อมแล้ว');return true}
 $('mic').onclick=openMic;
+/* route live sound through a media element so the phone's media output switcher applies to it */
+let mediaEl,mediaDest;
+$('media').onclick=async()=>{if(!await openMic())return;const on=!$('media').classList.contains('on');
+ if(on){mediaDest=mediaDest||ac.createMediaStreamDestination();mediaEl=mediaEl||new Audio();mediaEl.srcObject=mediaDest.stream;try{await mediaEl.play()}catch(e){return say('เปิดโหมดสื่อไม่ได้')}}else mediaEl.pause();
+ monG.disconnect();monG.connect(on?mediaDest:ac.destination);$('media').classList.toggle('on',on);$('media').textContent='บลูทูธไม่ออก? ลองโหมดสื่อ: '+(on?'เปิด':'ปิด');
+ if(!$('mon').classList.contains('on'))$('mon').onclick()};
 let lpNode;
 async function listDevices(){const all=await navigator.mediaDevices.enumerateDevices();
  for(const[id,kind]of[['inDev','audioinput'],['outDev','audiooutput']]){const e=$(id),old=e.value;e.length=1;
@@ -216,33 +222,39 @@ function draw(){liveSoon();view('vChain');const box=$('tracks'),W=Math.max(600,(
  graph();drawFx();const m=$('mix');m.textContent='';m.className='knobs';$('mixName').textContent=sel?sel.name:'ยังไม่ได้เลือกแทร็ก';const t=sel;if(t)['ดัง'].forEach((n,i)=>{const inp=el(m,'input',{type:'range',min:i?-15:0,max:i?15:2,step:i?.5:.05,value:i?t.eq[i-1]:t.vol,
   oninput:e=>{const v=+e.target.value;if(i){t.eq[i-1]=v;if(t.f)t.f[i-1].gain.value=v}else{t.vol=v;if(t.g&&!t.mute)t.g.gain.value=v}}});inp.dataset.l=n;inp.dataset.u=i?' dB':'';inp.value=i?t.eq[i-1]:t.vol;knob(inp)})}
 function graph(){const c=$('graph'),g=c.getContext('2d'),G=sel&&sel.graph;g.clearRect(0,0,600,220);g.fillStyle='#ffffff12';for(let y=10;y<220;y+=20)g.fillRect(0,y,600,1);
- if(!G){g.fillStyle='#8b8d94';g.font='24px system-ui';g.textAlign='center';g.fillText('กดใส่ออโตจูนเพื่อดูเส้นเสียง',300,115);return}
+ if(!G){g.fillStyle='#8b8d94';g.font='24px system-ui';g.textAlign='center';g.fillText('อัดเสียงแล้วเปิดออโตจูนเพื่อดูเส้นเสียง',300,115);return}
  const M=G.F.map(f=>f?69+12*Math.log2(f/440):0),v=M.filter(x=>x).sort((a,b)=>a-b),mid=v[v.length>>1]||60;
  M.forEach((m,i)=>{if(!m)return;const x=i/M.length*600,y=n=>110-(n-mid)*10;g.fillStyle='#777';g.fillRect(x,y(m),2,3);g.fillStyle='#ff4d5e';g.fillRect(x,y(m+12*Math.log2(G.R[i])),2,4)})}
 function pitch(x,c,sr){const D=4,r=sr/D,N=512,b=new Float32Array(N*2);for(let i=0;i<b.length;i++){const k=c+(i-N)*D;b[i]=((x[k]||0)+(x[k+1]||0)+(x[k+2]||0)+(x[k+3]||0))/4}
  const lo=Math.floor(r/800),hi=Math.min(N,Math.ceil(r/75)),s=[];let best=0;
  for(let L=lo;L<=hi;L++){let a=0,p=0,q=0;for(let i=0;i<N;i++){a+=b[i]*b[i+L];p+=b[i]*b[i];q+=b[i+L]*b[i+L]}s[L]=p/N>1e-5?a/Math.sqrt(p*q+1e-12):0;best=Math.max(best,s[L])}
  if(best<.6)return 0;for(let L=lo+1;L<hi;L++)if(s[L]>best*.9&&s[L]>=s[L-1]&&s[L]>=s[L+1]){const d=s[L-1]-2*s[L]+s[L+1];return r/(L+(d?.5*(s[L-1]-s[L+1])/d:0))}return 0}
-function autotune(x,sr){const H=256,F=[],R=[],key=+$('key').value,sc=$('scale').value.split(',').map(Number),str=$('str').value/100,tau=$('spd').value/1000,tr=+$('tr').value;
- const k=tau?1-Math.exp(-H/sr/tau):1;let cur=0,last=null;const P=[];for(let i=0;i<x.length;i+=H)P.push(pitch(x,i,sr));
- for(let i=0;i<P.length;i++){const near=P.slice(Math.max(0,i-2),i+3).filter(v=>v).sort((a,b)=>a-b),f=P[i]&&near[near.length>>1];let want=0;if(f){const m=69+12*Math.log2(f/440);let n=Math.round(m),bd=99;for(let c=n-6;c<=n+6;c++)if(sc.includes(((c-key)%12+12)%12)&&Math.abs(c-m)<bd){bd=Math.abs(c-m);n=c}if(last!==null&&Math.abs(last-m)<bd+.25)n=last;last=n;want=(n-m)*str}else last=null;
-  cur=f?cur+(want-cur)*k:0;F.push(f);R.push(2**((cur+tr)/12))}
- /* TD-PSOLA */
- const per=i=>{const f=F[Math.min(F.length-1,i/H|0)];return f?Math.round(sr/f):256},M=[];
- for(let p=0;p<x.length;){const T=per(p);let m=p,v=-1e9;const q=M.length&&M[M.length-1][0],W=T>>3;if(M.length){for(let d=-W;d<=W;d++){let c=0;for(let i=-(T>>1);i<T>>1;i+=3)c+=(x[q+i]||0)*(x[p+d+i]||0);if(c>v){v=c;m=p+d}}}M.push([m,T]);p=m+T}
- const y=new Float32Array(x.length),w=new Float32Array(x.length);let j=0;
- for(let s=0;s<x.length;){while(j<M.length-1&&Math.abs(M[j+1][0]-s)<=Math.abs(M[j][0]-s))j++;const[m,T]=M[j],n=Math.round(s);
-  for(let i=-T;i<T;i++){const o=n+i;if(o<0||o>=x.length)continue;const h=.5+.5*Math.cos(Math.PI*i/T);y[o]+=(x[m+i]||0)*h;w[o]+=h}
-  s+=T/(F[Math.min(F.length-1,s/H|0)]?R[Math.min(R.length-1,s/H|0)]:1)}
- for(let i=0;i<y.length;i++)y[i]=w[i]>.001?y[i]/w[i]:x[i];autotune.graph={F,R};return y}
+function makeTuner(sr){const ring=new Float32Array(8192),dec=new Float32Array(1024);let wp=0,d=200,old=0,fade=0,len=128,semi=0,ratio=1,T=256,note=null;
+ const read=q=>{const r=(wp-q+8192)%8192,a=r|0;return ring[a]+(ring[(a+1)%8192]-ring[a])*(r-a)};
+ function detect(){for(let i=0;i<1024;i++){const k=(wp-2048+i*2+8192)%8192;dec[i]=(ring[k]+ring[(k+1)%8192])/2}
+  const r=sr/2,lo=Math.floor(r/900),hi=Math.ceil(r/75),N=1023-hi,S=[];let best=0;
+  for(let L=lo;L<=hi;L++){let a=0,p=0,q=0;for(let i=1023-N-L;i<1023-L;i++){const u=dec[i],v=dec[i+L];a+=u*v;p+=u*u;q+=v*v}S[L]=p/N>1e-5?a/Math.sqrt(p*q+1e-12):0;best=Math.max(best,S[L])}
+  if(best<.7)return 0;for(let L=lo+1;L<hi;L++)if(S[L]>best*.9&&S[L]>=S[L-1]&&S[L]>=S[L+1]){const c=S[L-1]-2*S[L]+S[L+1];return r/(L+(c?.5*(S[L-1]-S[L+1])/c:0))}return 0}
+ return function(x,y){const n=x.length;for(let i=0;i<n;i++)ring[(wp+i)%8192]=x[i];const end=wp;wp=(wp+n)%8192;const f=detect();wp=end;
+  let want=0;if(f){const key=+$('key').value,sc=$('scale').value.split(',').map(Number),m=69+12*Math.log2(f/440);let t=Math.round(m),bd=99;
+   for(let c=t-6;c<=t+6;c++)if(sc.includes(((c-key)%12+12)%12)&&Math.abs(c-m)<bd){bd=Math.abs(c-m);t=c}
+   if(note!==null&&Math.abs(note-m)<bd+.2&&sc.includes(((note-key)%12+12)%12))t=note;note=t;want=(t-m)*$('str').value/100;T=sr/f}else note=null;
+  const tau=$('spd').value/1000;semi=f?semi+(want-semi)*(tau?1-Math.exp(-n/sr/tau):1):0;ratio=2**((semi+ +$('tr').value)/12);
+  /* one read head; jump exactly one period with a short crossfade */
+  for(let i=0;i<n;i++){d+=1-ratio;if(fade){old+=1-ratio}
+   if(!fade&&(d<160||d>192+1.5*T)){old=d;d+=d<160?T:-T;len=fade=Math.max(32,Math.min(128,T/2|0))}
+   let v=read(d);if(fade){const g=fade/len;v=v*(1-g)+read(old)*g;fade--}
+   y[i]=v;wp=(wp+1)%8192}
+  return{f,ratio}}}
+function autotune(x,sr){const run=makeTuner(sr),y=new Float32Array(x.length),F=[],R=[],a=new Float32Array(512),b=new Float32Array(512);
+ for(let i=0;i<x.length+512;i+=512){a.fill(0);a.set(x.subarray(Math.min(i,x.length),Math.min(i+512,x.length)));const s=run(a,b);F.push(s.f);R.push(s.ratio)
+  for(let j=0;j<512;j++){const o=i+j-200;if(o>=0&&o<y.length)y[o]=b[j]}}autotune.graph={F,R};return y}
 $('findKey').onclick=()=>{if(!sel||busy||job)return say('เลือกแทร็กเสียงร้องก่อน');busy=true;say('กำลังหาคีย์…');setTimeout(()=>{
   const h=Array(12).fill(0),x=sel.data,step=Math.max(2048,x.length/1500|0);for(let i=0;i<x.length;i+=step){const f=pitch(x,i,sel.rate);if(f)h[(Math.round(69+12*Math.log2(f/440))%12+12)%12]++}
   busy=false;if(!h.some(v=>v))return say('ไม่เจอเสียงร้องที่ชัดพอ');
   const avg=a=>a.reduce((p,v)=>p+v,0)/12,cor=(a,b)=>{const m=avg(a),n=avg(b);let t=0,u=0,w=0;for(let i=0;i<12;i++){t+=(a[i]-m)*(b[i]-n);u+=(a[i]-m)**2;w+=(b[i]-n)**2}return t/Math.sqrt(u*w||1)};
   let best=-9,k=0,q=0;[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]].forEach((pr,m)=>{for(let r=0;r<12;r++){const c=cor(h.map((_,i)=>h[(i+r)%12]),pr);if(c>best){best=c;k=r;q=m}}});
-  $('key').value=k;$('scale').selectedIndex=q;say('น่าจะเป็น '+$('key').selectedOptions[0].text+(q?' Minor':' Major'))},50)};
-$('tune').onclick=()=>{if(!sel||busy||job)return say('เลือกแทร็กเสียงร้องก่อน');busy=true;stop();say('กำลังจูน…');setTimeout(()=>{sel.tuned=autotune(sel.data,sel.rate);sel.graph=autotune.graph;busy=false;draw();say('จูนแล้ว กดเล่นฟังได้')},50)};
-$('untune').onclick=()=>{if(sel){stop();sel.tuned=null;sel.graph=null;draw()}};
+  $('key').value=k;$('scale').selectedIndex=q;if(liveAT)retune();say('น่าจะเป็น '+$('key').selectedOptions[0].text+(q?' Minor':' Major'))},50)};
 let dl=null;if(typeof window.claude?.use==='function')window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
 $('exp').onclick=async()=>{if(!tracks.length)return say('ยังไม่มีแทร็ก');const sr=44100,o=new OfflineAudioContext(1,Math.ceil((dur()+3)*sr),sr);
  tracks.forEach(t=>chain(o,t,o.destination).start());const d=(await o.startRendering()).getChannelData(0);let pk=1;for(const v of d)pk=Math.max(pk,Math.abs(v));
@@ -254,22 +266,19 @@ $('exp').onclick=async()=>{if(!tracks.length)return say('ยังไม่ม�
 drawFx();
 $('adv').onclick=()=>{$('advNav').hidden=!$('advNav').hidden;$('adv').classList.toggle('on')};
 let liveAT=false,liveIn,liveOut,liveLfo,liveT;
-const ring=new Float32Array(8192),hist=new Float32Array(4096);let wp=0,ph=0,ratio=1,semi=0,env=0,gg=1;
-function liveProc(x,y,sr){const g=fxOf(target()).gate,gOn=g.on&&chainOf(target()).includes('gate'),th=10**(g.v[0]/20);
- hist.copyWithin(0,x.length);hist.set(x,hist.length-x.length);
- if(liveAT){const f=pitch(hist,2048,sr);let want=0;if(f){const key=+$('key').value,sc=$('scale').value.split(',').map(Number),m=69+12*Math.log2(f/440);let n=Math.round(m),bd=99;
-   for(let c=n-6;c<=n+6;c++)if(sc.includes(((c-key)%12+12)%12)&&Math.abs(c-m)<bd){bd=Math.abs(c-m);n=c}want=(n-m)*$('str').value/100}
-  const tau=$('spd').value/1000;semi+=(want-semi)*(tau?1-Math.exp(-x.length/sr/tau):1);ratio=2**((semi+ +$('tr').value)/12)}
- const W=1600;for(let i=0;i<x.length;i++){let v=x[i];if(gOn){env=Math.max(Math.abs(v),env*.999);gg+=((env>th?1:0)-gg)*(env>th?.02:.002);v*=gg}
-  ring[wp]=v;if(liveAT){let o=0;for(const q of[ph,(ph+.5)%1]){const r=(wp-q*W-2+8192)%8192,a=r|0;o+=(ring[a]+(ring[(a+1)%8192]-ring[a])*(r-a))*Math.sin(Math.PI*q)**2}v=o;ph=((ph+(1-ratio)/W)%1+1)%1}
-  y[i]=v;wp=(wp+1)%8192}}
+let tuner,env=0,gg=1;
+function liveProc(x,y,sr){const g=fxOf(target()).gate,a=new Float32Array(x);
+ if(g.on&&chainOf(target()).includes('gate')){const th=10**(g.v[0]/20);for(let i=0;i<a.length;i++){env=Math.max(Math.abs(a[i]),env*.999);gg+=((env>th?1:0)-gg)*(env>th?.02:.002);a[i]*=gg}}
+ tuner=tuner||makeTuner(sr);tuner(a,y);if(!liveAT)y.set(a)}
 function buildLive(){if(!liveIn)return;liveIn.disconnect();if(liveOut)liveOut.disconnect();if(liveLfo)liveLfo.stop();
  const t=target();t.lfo=null;liveOut=ac.createGain();rack(ac,t,liveIn).connect(liveOut).connect(monG);liveLfo=t.lfo}
 function liveSoon(){clearTimeout(liveT);liveT=setTimeout(buildLive,60)}
-function setAT(on){liveAT=on;semi=0;ratio=1;$('atLive').textContent='ออโตจูนสด: '+(on?'เปิด':'ปิด');$('atLive').classList.toggle('on',on);$('atPre').classList.toggle('on',on)}
-$('atLive').onclick=()=>setAT(!liveAT);
-$('atPre').onclick=()=>{document.querySelector('[data-x="clear"]').click();setAT(true);$('str').value=100;$('spd').value=0;$('str').show();$('spd').show();say('ออโตจูนสดเปิดแล้ว ปรับคีย์ได้ใน ขั้นสูง > AutoTune')};
-document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>setAT(false)));
-$('fxClose').onclick=()=>document.querySelector('nav button[data-p="pFx"]').click();
+let atT;
+const isVoice=t=>t.name.startsWith('เสียงร้อง');
+function retune(){clearTimeout(atT);atT=setTimeout(()=>{if(job)return;const v=tracks.filter(isVoice);if(!v.length)return;say(liveAT?'กำลังจูนแทร็กที่อัดไว้…':'กลับเป็นเสียงเดิม');setTimeout(()=>{v.forEach(t=>{t.tuned=liveAT?autotune(t.data,t.rate):null;t.graph=liveAT?autotune.graph:null});draw();replay();if(liveAT)say('ออโตจูนเปิดอยู่')},30)},250)}
+function setAT(on){liveAT=on;for(const id of['atLive','atPre']){$(id).textContent='ออโตจูน: '+(on?'เปิด':'ปิด');$(id).classList.toggle('on',on)}say('ออโตจูน'+(on?'เปิดแล้ว':'ปิดแล้ว'));retune()}
+$('atLive').onclick=$('atPre').onclick=()=>setAT(!liveAT);
+for(const id of['key','scale','str','spd','tr'])$(id).addEventListener(id==='key'||id==='scale'?'change':'input',()=>{if(liveAT)retune()});
+document.querySelectorAll('#pTune .pre button').forEach(b=>b.addEventListener('click',()=>{if(liveAT)retune()}));
 $('live').onclick=()=>$('mon').onclick();
 </script></body></html>
