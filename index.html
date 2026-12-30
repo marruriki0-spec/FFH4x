@@ -81,7 +81,7 @@ const $=id=>document.getElementById(id);let ac,stream,src,monG,proc,tracks=[],se
 const say=t=>$('msg').textContent=t;
 ['C','C# / Db','D','D# / Eb','E','F','F# / Gb','G','G# / Ab','A','A# / Bb','B'].forEach((n,i)=>$('key').add(new Option(n,i)));
 
-function ctx(){ac=ac||new AudioContext({latencyHint:'interactive'});ac.resume();return ac}
+function ctx(){ac=ac||new AudioContext({latencyHint:0});ac.resume();return ac}
 async function openMic(){if(stream)return true;ctx();
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('inDev').value?{exact:$('inDev').value}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,latency:0}})}
  catch(e){say('เปิดไมค์ไม่ได้ ให้เปิดลิงก์นี้ใน Chrome หรือ Safari (ไม่ใช่ในแอป Claude) แล้วกดอนุญาตไมค์');return false}
@@ -271,6 +271,7 @@ $('exp').onclick=async()=>{if(!tracks.length)return say('ยังไม่ม�
  try{await dl.save({filename:'my-song.wav',data:new Blob([v],{type:'audio/wav'})});say('ส่งออกแล้ว')}catch(e){say('ยกเลิกหรือบันทึกไม่สำเร็จ')}};
 spare.chain=['hp','comp','pres','air'];for(const k of spare.chain)fxOf(spare)[k].on=true;
 drawFx();
+$('fxClose').onclick=()=>document.querySelector('nav button[data-p=pFx]').click();
 $('adv').onclick=()=>{$('advNav').hidden=!$('advNav').hidden;$('adv').classList.toggle('on')};
 let liveAT=false,liveIn,liveOut,liveLfo,liveT;
 let tuner,env=0,gg=1;
@@ -278,7 +279,8 @@ function liveProc(x,y,sr){const g=fxOf(target()).gate,a=new Float32Array(x);
  if(g.on&&chainOf(target()).includes('gate')){const th=10**(g.v[0]/20);for(let i=0;i<a.length;i++){env=Math.max(Math.abs(a[i]),env*.999);gg+=((env>th?1:0)-gg)*(env>th?.02:.002);a[i]*=gg}}
  tuner=tuner||makeTuner(sr);tuner(a,y);if(!liveAT)y.set(a)}
 function buildLive(){if(!liveIn)return;liveIn.disconnect();if(liveOut)liveOut.disconnect();if(liveLfo)liveLfo.stop();
- const t=target();t.lfo=null;liveOut=ac.createGain();rack(ac,t,liveIn).connect(liveOut).connect(monG);liveLfo=t.lfo}
+ const t=target();t.lfo=null;liveOut=ac.createGain();/* live monitor skips compressor/limiter: their look-ahead adds delay */
+ const all=t.chain;t.chain=chainOf(t).filter(k=>k!=='comp'&&k!=='limit');rack(ac,t,liveIn).connect(liveOut).connect(monG);t.chain=all;liveLfo=t.lfo}
 function liveSoon(){clearTimeout(liveT);liveT=setTimeout(buildLive,60)}
 let atT;
 const isVoice=t=>t.name.startsWith('เสียงร้อง');
