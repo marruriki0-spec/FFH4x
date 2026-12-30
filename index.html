@@ -83,12 +83,14 @@ const say=t=>$('msg').textContent=t;
 
 function ctx(){ac=ac||new AudioContext({latencyHint:'interactive'});ac.resume();return ac}
 async function openMic(){if(stream)return true;ctx();
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('inDev').value?{exact:$('inDev').value}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('inDev').value?{exact:$('inDev').value}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,latency:0}})}
  catch(e){say('เปิดไมค์ไม่ได้ ให้เปิดลิงก์นี้ใน Chrome หรือ Safari (ไม่ใช่ในแอป Claude) แล้วกดอนุญาตไมค์');return false}
  src=ac.createMediaStreamSource(stream);monG=ac.createGain();monG.gain.value=0;monG.connect(ac.destination);
-  liveIn=ac.createGain();lpNode=ac.createScriptProcessor(512,1,1);lpNode.onaudioprocess=e=>liveProc(e.inputBuffer.getChannelData(0),e.outputBuffer.getChannelData(0),ac.sampleRate);src.connect(lpNode);lpNode.connect(liveIn);buildLive();listDevices();
- proc=ac.createScriptProcessor(2048,1,1);src.connect(proc);proc.connect(ac.destination);
- proc.onaudioprocess=e=>{if(job)job.chunks.push(e.inputBuffer.getChannelData(0).slice())};
+  liveIn=ac.createGain();lpNode=ac.createScriptProcessor(512,1,1);lpNode.onaudioprocess=e=>liveProc(e.inputBuffer.getChannelData(0),e.outputBuffer.getChannelData(0),ac.sampleRate);buildLive();listDevices();
+ /* record on the audio thread so a busy screen cannot drop samples; old method as fallback */
+ try{const u=URL.createObjectURL(new Blob(["registerProcessor('rec',class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})"],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);proc=new AudioWorkletNode(ac,'rec');proc.port.onmessage=e=>{if(job)job.chunks.push(e.data)}}
+ catch(e){proc=ac.createScriptProcessor(2048,1,1);proc.onaudioprocess=e=>{if(job)job.chunks.push(e.inputBuffer.getChannelData(0).slice())}}
+ src.connect(proc);proc.connect(ac.destination);route();
  $('mic').classList.add('on');say('ไมค์พร้อมแล้ว');return true}
 $('mic').onclick=openMic;
 /* route live sound through a media element so the phone's media output switcher applies to it */
@@ -98,6 +100,8 @@ $('media').onclick=async()=>{if(!await openMic())return;const on=!$('media').cla
  monG.disconnect();monG.connect(on?mediaDest:ac.destination);$('media').classList.toggle('on',on);$('media').textContent='บลูทูธไม่ออก? ลองโหมดสื่อ: '+(on?'เปิด':'ปิด');
  if(!$('mon').classList.contains('on'))$('mon').onclick()};
 let lpNode;
+/* direct path when AutoTune is off: no JS buffer, less delay and crackle */
+function route(){if(!src||!proc)return;src.disconnect();lpNode.disconnect();if(liveAT){src.connect(lpNode);lpNode.connect(liveIn)}else src.connect(liveIn);src.connect(proc)}
 async function listDevices(){const all=await navigator.mediaDevices.enumerateDevices();
  for(const[id,kind]of[['inDev','audioinput'],['outDev','audiooutput']]){const e=$(id),old=e.value;e.length=1;
   all.filter(d=>d.kind===kind&&d.deviceId&&d.deviceId!=='default').forEach((d,i)=>e.add(new Option(d.label||kind+' '+(i+1),d.deviceId)));e.value=old;if(e.selectedIndex<0)e.value=''}
@@ -105,9 +109,9 @@ async function listDevices(){const all=await navigator.mediaDevices.enumerateDev
 navigator.mediaDevices?.addEventListener('devicechange',listDevices);
 $('inDev').onchange=async()=>{if(job)return say('หยุดอัดก่อนค่อยเปลี่ยนไมค์');if(!stream)return openMic();
  stream.getTracks().forEach(t=>t.stop());src.disconnect();
- const get=id=>navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ const get=id=>navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,latency:0}});
  try{stream=await get($('inDev').value);say('เปลี่ยนไมค์แล้ว')}catch(e){$('inDev').value='';try{stream=await get('');say('ใช้ไมค์ตัวนั้นไม่ได้ กลับไปใช้ค่าเริ่มต้น')}catch(x){stream=null;return say('เปิดไมค์ไม่ได้')}}
- src=ac.createMediaStreamSource(stream);src.connect(lpNode);src.connect(proc)};
+ src=ac.createMediaStreamSource(stream);route()};
 $('outDev').onchange=async()=>{try{await ctx().setSinkId($('outDev').value);say('เปลี่ยนเสียงออกแล้ว')}catch(e){$('outDev').value='';say('เปลี่ยนเสียงออกไม่ได้ ให้เลือกจากแผงเสียงของมือถือ')}};
 $('mon').onclick=async()=>{if(!await openMic())return;const on=$('mon').classList.toggle('on');monG.gain.value=on?+$('mg').value:0;$('live').classList.toggle('on',on);say(on?'กำลังฟังเสียงสด ปรับพรีเซ็ตได้เลย':'ปิดฟังเสียงสดแล้ว')};
 $('mg').oninput=()=>{if(monG&&$('mon').classList.contains('on'))monG.gain.value=+$('mg').value};
@@ -189,6 +193,8 @@ function start(from,skip){ctx();t0=ac.currentTime+.1-from;nodes=tracks.filter(t=
  if(job&&job.punch&&p>job.out+$('lat').value/1000+.2)stop();else if(!job&&p>dur())stop()},50)}
 function stop(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];clearInterval(timer);$('rec').classList.remove('on');$('punch').classList.remove('on');
  if(!job)return;const j=job;job=null;const all=new Float32Array(j.chunks.reduce((a,c)=>a+c.length,0));let p=0;j.chunks.forEach(c=>{all.set(c,p);p+=c.length});
+ /* raw phone mics record very quietly: raise the take to a usable level, at most 8x */
+ let pk=0;for(const v of all)pk=Math.max(pk,Math.abs(v));if(pk>.01){const k=Math.min(8,.7/pk);for(let i=0;i<all.length;i++)all[i]*=k}
  /* sample 0 of the take belongs at song time j.at - latency */
  const shift=Math.round((j.at-$('lat').value/1000)*ac.sampleRate);
  if(j.punch){const t=j.punch,a=Math.round(j.in*t.rate),b=Math.round(j.out*t.rate),n=new Float32Array(Math.max(t.data.length,Math.min(b,all.length+shift)));n.set(t.data);
@@ -263,6 +269,7 @@ $('exp').onclick=async()=>{if(!tracks.length)return say('ยังไม่ม�
  w(36,'data');v.setUint32(40,d.length*2,true);d.forEach((s,i)=>v.setInt16(44+i*2,s/pk*32767,true));
  if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'audio/wav'}));a.download='my-song.wav';document.body.appendChild(a);a.click();a.remove();return say('สั่งดาวน์โหลดแล้ว ถ้าไม่เจอไฟล์ ให้เปิดหน้านี้ในเบราว์เซอร์')}
  try{await dl.save({filename:'my-song.wav',data:new Blob([v],{type:'audio/wav'})});say('ส่งออกแล้ว')}catch(e){say('ยกเลิกหรือบันทึกไม่สำเร็จ')}};
+spare.chain=['hp','comp','pres','air'];for(const k of spare.chain)fxOf(spare)[k].on=true;
 drawFx();
 $('adv').onclick=()=>{$('advNav').hidden=!$('advNav').hidden;$('adv').classList.toggle('on')};
 let liveAT=false,liveIn,liveOut,liveLfo,liveT;
@@ -276,7 +283,7 @@ function liveSoon(){clearTimeout(liveT);liveT=setTimeout(buildLive,60)}
 let atT;
 const isVoice=t=>t.name.startsWith('เสียงร้อง');
 function retune(){clearTimeout(atT);atT=setTimeout(()=>{if(job)return;const v=tracks.filter(isVoice);if(!v.length)return;say(liveAT?'กำลังจูนแทร็กที่อัดไว้…':'กลับเป็นเสียงเดิม');setTimeout(()=>{v.forEach(t=>{t.tuned=liveAT?autotune(t.data,t.rate):null;t.graph=liveAT?autotune.graph:null});draw();replay();if(liveAT)say('ออโตจูนเปิดอยู่')},30)},250)}
-function setAT(on){liveAT=on;for(const id of['atLive','atPre']){$(id).textContent='ออโตจูน: '+(on?'เปิด':'ปิด');$(id).classList.toggle('on',on)}say('ออโตจูน'+(on?'เปิดแล้ว':'ปิดแล้ว'));retune()}
+function setAT(on){liveAT=on;route();for(const id of['atLive','atPre']){$(id).textContent='ออโตจูน: '+(on?'เปิด':'ปิด');$(id).classList.toggle('on',on)}say('ออโตจูน'+(on?'เปิดแล้ว':'ปิดแล้ว'));retune()}
 $('atLive').onclick=$('atPre').onclick=()=>setAT(!liveAT);
 for(const id of['key','scale','str','spd','tr'])$(id).addEventListener(id==='key'||id==='scale'?'change':'input',()=>{if(liveAT)retune()});
 document.querySelectorAll('#pTune .pre button').forEach(b=>b.addEventListener('click',()=>{if(liveAT)retune()}));
